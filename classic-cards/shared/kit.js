@@ -3,8 +3,8 @@ const Kit=(()=>{
 const suit=c=>c/13|0,rank=c=>c%13,RN=['2','3','4','5','6','7','8','9','10','J','Q','K','A'],SUITS=['clubs','diamonds','spades','hearts'];
 const WORDS={J:'Jack',Q:'Queen',K:'King',A:'Ace'},cname=c=>c>=52?'Joker':(WORDS[RN[rank(c)]]||RN[rank(c)])+' of '+SUITS[suit(c)];
 let retro=true;
-const HERE=document.currentScript.src.replace(/[^/]*$/,''),DECKS=[['paris','Paris 1898'],['nuremberg','Nuremberg, 1900s'],['english','English pattern'],['simple','Simple']];
-const deck=()=>{const d=load('cards-deck');return DECKS.some(x=>x[0]===d)?d:'paris'};
+const HERE=document.currentScript.src.replace(/[^/]*$/,''),DECKS=[['english','English pattern'],['paris','Paris 1898'],['nuremberg','Nuremberg, 1900s'],['simple','Simple']];
+const deck=()=>{const d=load('cards-deck');return DECKS.some(x=>x[0]===d)?d:'english'};
 const pic=f=>`<img class="art court" alt="" draggable="false" decoding="sync" src="${HERE}decks/${f}.webp">`;
 const BACK=`<svg class="back" viewBox="0 0 100 142"><rect width="100" height="142" fill="#fffaf0"/><rect x="5" y="5" width="90" height="132" rx="5" fill="#1f6f73"/><circle cx="50" cy="71" r="33" fill="#ffd479"/><g transform="translate(50 72) scale(.62)" fill="#1f4f5c"><path d="M0 0C-10-26-44-30-46-10-46 6-22 12 0 4 22 12 46 6 46-10 44-30 10-26 0 0Z"/><path d="M0 4C-16 8-26 22-16 30-6 32-1 18 0 8 1 18 6 32 16 30 26 22 16 8 0 4Z"/></g><g fill="#ffd479"><circle cx="18" cy="20" r="4"/><circle cx="82" cy="20" r="4"/><circle cx="18" cy="122" r="4"/><circle cx="82" cy="122" r="4"/></g></svg>`;
 // ---- art ----

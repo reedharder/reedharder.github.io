@@ -128,3 +128,10 @@ header .home:hover{background:#3d1d45}.classic header .home{border-radius:0}.cla
 .card.down .court,.card.down .jk{display:none}
 .card .jk{position:absolute;left:6%;top:24%;font:700 calc(var(--cw)*.115)/1 "Times New Roman",serif;writing-mode:vertical-rl;letter-spacing:.06em;background:#fff}
 .small .card .jk{top:30%;left:9%;font-size:calc(var(--cw)*.17)}.card.wild .jk{display:none}
+
+/* corner suit marks: half the width (a quarter of the area) of the centre pips; a little larger on phone-size cards */
+.card i svg,.row .card i svg{width:calc(var(--cw)*.087)}
+.small .card i svg,.row.small .card i svg,.small .card.wild i svg{width:calc(var(--cw)*.19)}
+/* in Solitaire and FreeCell the corner is often the only part showing, so clubs and spades must stay distinct */
+.row .card i svg{width:calc(var(--cw)*.115)}
+.row.small .card i svg{width:calc(var(--cw)*.25)}

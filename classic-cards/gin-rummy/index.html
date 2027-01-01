@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&family=Yeseva+One&display=swap">
-<link rel="stylesheet" href="../shared/base.css?v=3f4a5a4ea2">
+<link rel="stylesheet" href="../shared/base.css?v=a5978a9b5f">
 <style>
 #stage{display:flex;flex-direction:column}
 #seats{display:flex;flex-wrap:wrap;gap:6px;padding:8px;justify-content:center;flex:none}
@@ -13,14 +13,32 @@
 .pl b{display:block;max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pl.on{border-color:#ffd479;box-shadow:0 0 0 2px #ffd479}
 .classic .pl{background:#d6d3ca;color:#111;border-radius:0;border-color:#fff #66635b #66635b #fff;font-size:12.5px}.classic .pl.on{background:#ffe14d;box-shadow:none}
 #mid{flex:1;min-height:0;display:flex;gap:14px;padding:4px 10px;overflow:hidden}
-#piles{flex:none;display:flex;flex-direction:column;gap:8px;align-items:center;font-size:13px;font-weight:700}
+#piles{flex:none;display:flex;flex-direction:column;gap:8px;align-items:center;font-size:13px;font-weight:700}.deck,.heap{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:0}em{font-style:normal;opacity:.8}
 #table{flex:1;overflow-y:auto;display:flex;flex-wrap:wrap;gap:10px 14px;align-content:flex-start;padding:5px}
 #table p{margin:auto;font-weight:700;opacity:.85;text-align:center}
 .card{position:relative;flex:none;transition:none;pointer-events:auto;cursor:pointer}
 #mid .card{--cw:var(--tw);--ch:calc(var(--tw)*1.42);width:var(--tw);height:calc(var(--tw)*1.42)}
-.meld{display:flex;padding:0;border:0;background:none;border-radius:6px}.meld .card+.card{margin-left:calc(var(--tw)*-.54)}
+.meld{display:flex;padding:0;border:0;background:none;border-radius:6px}.meld .card+.card{margin-left:calc(var(--step) - var(--tw))}
 .meld.fit{box-shadow:0 0 0 4px #ffd479;cursor:pointer}.card.new{box-shadow:0 0 0 2px #4da3ff}
-#pile{display:flex}#pile.fan{flex-wrap:wrap;gap:4px 0;padding-left:calc(var(--tw)*.5);max-width:calc(var(--tw)*3.4);max-height:100%;overflow:auto}#pile.fan .card{margin-left:calc(var(--tw)*-.5)}
+#pile{display:flex}#pile.fan{flex-wrap:wrap;justify-content:flex-start;padding:calc(var(--tw)*.8 + 4px) 4px 4px calc(var(--tw)*.58 + 4px);max-width:calc(var(--tw)*3.2);max-height:100%;overflow:auto}
+#pile.fan .card{margin:calc(var(--tw)*-.8) 0 0 calc(var(--tw)*-.58)}#pile.fan em{margin:calc(var(--tw)*-.6) 0 0 calc(var(--tw)*-.5)}
+#pile.whole{box-shadow:0 0 0 3px #ffd479;border-radius:8px;cursor:pointer}.classic #pile.whole{box-shadow:0 0 0 3px #ffe14d;border-radius:0}
+.sides #mid{display:grid;grid-template-columns:minmax(0,1fr) var(--cen) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:6px 8px;padding:6px}
+.sides #seats{display:none}
+.area{display:flex;gap:6px;min-width:0;min-height:0}.area.n,.area.s{grid-column:1/-1;align-items:center;justify-content:center}.area.n{grid-row:1}.area.s{grid-row:3}
+.area.w,.area.e{grid-row:2;flex-direction:column;align-items:center}.area.w{grid-column:1}.area.e{grid-column:3}
+.sides #piles{grid-row:2;grid-column:2;flex-direction:column;justify-content:center;min-height:0}.sides .heap{max-height:72%}.sides #pile.fan{max-width:var(--cen)}
+.laid{display:flex;gap:8px 10px;flex-wrap:wrap;padding:4px;overflow:auto;max-height:100%}.area.n .laid,.area.s .laid{max-height:calc(var(--tw)*1.42 + 14px)}.area.w .laid,.area.e .laid{flex-direction:column;flex-wrap:nowrap;align-items:center;gap:0;width:100%}.area.w .laid>*,.area.e .laid>*{flex:none}
+/* a second row of groups tucks under the first, leaving its numbers showing */
+.area.n .laid,.area.s .laid{padding-top:calc(var(--tw)*.78 + 4px)}.area.n .meld,.area.s .meld{margin-top:calc(var(--tw)*-.78)}
+.deck{flex:none}.pl s{text-decoration:none}.pl span{white-space:nowrap}
+@media(max-width:600px){.area.n .laid,.area.s .laid{max-height:calc(var(--tw)*2.24 + 14px);row-gap:0}.pl{padding:3px 6px;font-size:12px!important}.sides .deck span{position:absolute;margin-top:calc(var(--tw)*1.42 - 20px);background:#111c;padding:0 5px;border-radius:3px;font-size:11px;pointer-events:none}.sides #piles{gap:5px}
+#stage:not(.sides) .pl span{display:block}#stage:not(.sides) .pl s{display:block;height:0;overflow:hidden}#stage:not(.sides) .pl{min-width:84px}#stage:not(.sides) #seats{gap:4px;padding:5px}#msg{padding:4px 10px;font-size:13px}}
+@media(max-height:480px){#piles{flex-direction:row;align-items:flex-start}#piles .heap{max-height:100%}#pile.fan{max-width:min(38vw,calc(var(--tw)*6))}}
+.own h3 .alt{white-space:nowrap}.area .pl{flex:none}.own{max-width:100%}.own h3{font-size:14px;margin:0 0 2px;display:flex;align-items:center;gap:10px}.own h3 .alt{min-height:36px;font-size:13px;padding:0 12px}
+.pl{font:inherit;color:inherit}button.pl{line-height:1.2}#stage:not(.sides) .pl{cursor:pointer}.sides .pl{cursor:default}.pl.focus{outline:3px solid #4da3ff;outline-offset:1px}
+.card u{position:absolute;left:3%;bottom:4%;text-decoration:none;font:700 11px/1.35 Verdana,sans-serif;background:#1d3a7a;color:#fff;padding:0 3px;border-radius:3px}
+@media(min-width:700px){.sides #piles{flex-direction:row;gap:14px}.sides .heap{max-height:100%}.sides #pile.fan{max-width:calc(var(--cen) - var(--tw) - 14px)}}
 .can{box-shadow:0 0 0 3px #ffd479!important}.classic .can,.classic .meld.fit{box-shadow:0 0 0 3px #ffe14d!important}
 #piles .card.no{filter:brightness(.82)}
 #msg{position:static;transform:none;align-self:center;max-width:94%;flex:none;margin-top:4px}
@@ -46,19 +64,21 @@ fieldset .field{min-height:46px}
 <div id="tray"></div><div id="hand"></div>
 </main></div>
 <dialog id="dlg"></dialog>
-<script src="../shared/kit.js?v=3f4a5a4ea2"></script>
-<script src="../shared/net.js?v=3f4a5a4ea2"></script>
-<script src="engine.js?v=3f4a5a4ea2"></script>
+<script src="../shared/kit.js?v=a5978a9b5f"></script>
+<script src="../shared/net.js?v=a5978a9b5f"></script>
+<script src="engine.js?v=a5978a9b5f"></script>
 <script>
 {
 const $=i=>document.getElementById(i),K=Kit,R=Rummy,KEY='gin-rummy-v1',dlg=$('dlg'),esc=K.esc;
 const classic=()=>K.style()==='classic',still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const ANIMALS=['Odile','Bram','Tansy','Juno','Otto','Wren','Moss','Hazel','Pike'],COMPASS=['Southwest','West','Northwest','North','Northeast','East','Southeast','Zenith','Nadir'];
 const D=K.load(KEY)||{};
+if(D.S&&D.v!==2){if(D.rules)D.rules.pile='all';if(D.S.rules)D.S.rules.pile='all'}   // taking the whole pile became the usual rule
 let S=D.S,V=null,opt=Object.assign({level:'normal',speed:1,sound:true,sort:'suit'},D.opt),rules={...R.RULES,...D.rules},st=Object.assign({played:0,won:0},D.st);
+let focus=-1;  // the player whose cards are being shown, at a bigger table
 let peek=-1;   // the card opened up in a tight hand
 let sel=[],hint=[],note='',timer=null,sentTo={},guest=false,err='';
-const save=()=>K.store(KEY,{S,opt,rules,st}),snd=(...a)=>opt.sound&&K.snd(...a);
+const save=()=>K.store(KEY,{S,opt,rules,st,v:2}),snd=(...a)=>opt.sound&&K.snd(...a);
 const seats=n=>Array.from({length:n},(_,i)=>({id:i?null:'me',name:''}));
 const names=()=>{const n=S.seats.length,C=n===4?['West','North','East']:n===3?['West','East']:n===2?['North']:COMPASS;
   return S.seats.map((s,i)=>i===0?(Net.role==='host'?Net.name:classic()?'South':'You'):s.id&&s.on?s.name:(classic()?C:ANIMALS)[i-1])};
@@ -97,29 +117,48 @@ function changed(was){
 }
 const red=c=>c<52?R.suit(c)%2:c%2===0;
 const card=(c,cls='',extra='')=>`<div class="card ${red(c)?'red':''} ${cls}" data-c="${c}" ${extra}>${K.face(c,classic())}</div>`;
-const shown=e=>{if(!R.isJ(e.c))return card(e.c,V.last&&V.last.cards&&V.last.cards.includes(e.c)?'new':'',`title="${K.cname(e.c)}"`);
+const SHORT={South:'S',Southwest:'SW',West:'W',Northwest:'NW',North:'N',Northeast:'NE',East:'E',Southeast:'SE',Zenith:'Z',Nadir:'Na',You:'You'};
+const shown=(e,owner)=>{const tag=e.by!==owner?`<u title="Added by ${esc(V.names[e.by])}">${esc(SHORT[V.names[e.by]]||V.names[e.by].slice(0,2))}</u>`:'',by=`, played by ${esc(V.names[e.by])}`;
+  if(!R.isJ(e.c))return card(e.c,V.last&&V.last.cards&&V.last.cards.includes(e.c)?'new':'',`title="${K.cname(e.c)}${by}"`).replace(/<\/div>$/,tag+'</div>');
   const f=K.face(e.c,classic()).replace(/<i style="[^"]*">★<\/i>/,`<i>${K.RN[R.rank(e.as)]}${K.suitSvg(R.suit(e.as))}</i>`);
-  return`<div class="card wild ${R.suit(e.as)%2?'red':''} ${V.last&&V.last.cards&&V.last.cards.includes(e.c)?'new':''}" data-c="${e.c}" title="Joker as the ${K.cname(e.as)}">${f}</div>`};
+  return`<div class="card wild ${R.suit(e.as)%2?'red':''} ${V.last&&V.last.cards&&V.last.cards.includes(e.c)?'new':''}" data-c="${e.c}" title="Joker as the ${K.cname(e.as)}${by}">${f}${tag}</div>`};
 function lastText(){const l=V.last;if(!l)return'';const n=nm(l.p),m=l.cards?l.cards.length:0;
-  return l.t==='stock'?`${n} drew from the deck`:l.t==='take'?`${n} took the ${K.cname(l.c)}${l.n>1?` and ${l.n-1} more`:''}`:l.t==='meld'?`${n} laid down ${m} cards`:l.t==='add'?`${n} added ${m===1?K.cname(l.cards[0]):m+' cards'} to the table`:`${n} discarded the ${K.cname(l.c)}`}
+  return l.t==='stock'?`${n} drew from the deck`:l.t==='take'?V.rules.pile==='all'&&l.n>1?`${n} took all ${l.n} discards`:`${n} took the ${K.cname(l.c)}${l.n>1?` and ${l.n-1} more`:''}`:l.t==='meld'?`${n} laid down ${m} cards`:l.t==='add'?`${n} added ${m===1?K.cname(l.cards[0]):m+' cards'} to the table`:`${n} discarded the ${K.cname(l.c)}`}
 function prompt(){
   if(note)return note;if(V.phase==='over')return'The game is over';if(V.phase==='scored')return V.out===null?'Nobody could lay down a card. Round over':`${nm(V.out)} went out`;
   if(!mine())return`${V.names[V.turn]} is playing`;
-  if(V.phase==='draw')return V.rules.pile==='any'?'Draw from the deck, or take a lit card from the pile':'Draw from the deck or take the top discard';
-  if(V.must!==null)return`Play the ${K.cname(V.must)} you took`;return sel.length?'Lay them down, tap a lit group, or discard one':'Choose cards to lay down, or one to discard';
+  if(V.phase==='draw')return V.rules.pile==='all'?'Draw a card or take all the discards':V.rules.pile==='any'?'Draw a card or take a lit discard':'Draw a card or take the top discard';
+  if(V.must!==null)return`Play the ${K.cname(V.must)} you took`;return sel.length?'Lay down, tap a lit group, or discard':'Select cards to lay down or discard';
 }
 function render(){
   if(!V)return;const before={};if(!still)document.querySelectorAll('.card[data-c]').forEach(e=>before[e.dataset.c]=e.getBoundingClientRect());
   const stage=$('stage'),W=stage.clientWidth,H=stage.clientHeight,hand=V.hands[V.me].slice(),n=Math.max(hand.length,1);
-  const z=K.size(),tight=K.tight(),cw=tight?Math.min((W<560?76:112)*z,H*.2*z/1.420,(W-20)/(1+(n-1)*.27)):Math.min((W<560?66:112)*z,H*.2*z/1.420,(W-20)/Math.min(n*.5+.5,7/z)),tw=Math.max(38,Math.min((W<560?46:72)*z,H*.13*z/1.420));
+  const z=K.size(),tight=K.tight(),cw=tight?Math.min((W<560?66:112)*z,H*.2*z/1.420,(W-20)/(1+(n-1)*.27)):Math.min((W<560?66:112)*z,H*.2*z/1.420,(W-20)/Math.min(n*.5+.5,7/z)),side=V.names.length<=4&&H>=540,midH=H-cw*1.420-26-56-40-26,tw=side?Math.max(38,Math.min((W<560?40:76)*z,midH/6.100)):Math.max(38,Math.min((W<560?46:72)*z,H*.13*z/1.420));
   stage.style.setProperty('--cw',cw+'px');stage.style.setProperty('--ch',cw*1.420+'px');stage.style.setProperty('--tw',tw+'px');$('hand').className=(cw<(tight?64:76)?'small ':'')+(tight?'tight':'');$('mid').className=tw<76?'small':'';
   const key=opt.sort==='suit'?c=>c:c=>c>=52?99+c:R.rank(c)*4+R.suit(c);hand.sort((a,b)=>key(a)-key(b));
   const my=mine(),dead=R.deadCards(V);
-  $('seats').innerHTML=V.names.map((x,i)=>`<div class="pl ${V.turn===i&&(V.phase==='draw'||V.phase==='play')?'on':''}" id="pl${i}"><b>${esc(x)}</b> <span>${V.scores[i]}${V.points[i]&&V.phase!=='scored'&&V.phase!=='over'?` (+${V.points[i]})`:''} · ${V.counts[i]} card${V.counts[i]===1?'':'s'}</span></div>`).join('');
-  const draw=my&&V.phase==='draw',any=V.rules.pile==='any',D=V.discard,from=any?0:Math.max(0,D.length-1);
-  $('piles').innerHTML=`<div class="card down ${draw?'can':''}" id="stock" role="button" tabindex="${draw?0:-1}" aria-label="Deck, ${V.stockLeft} cards">${K.BACK}</div><span>Deck ${V.stockLeft}</span><div id="pile" class="${any?'fan':''}">${D.slice(from).map((c,i)=>card(c,draw?R.canTake(V,from+i)?'can':'no':'',`data-d="${from+i}" role="button" tabindex="${draw?0:-1}" aria-label="${K.cname(c)}"`)).join('')||'<span>Empty</span>'}</div>${any?'':'<span>Discards</span>'}`;
+  const draw=my&&V.phase==='draw',rule=V.rules.pile,see=rule!=='top',D=V.discard,from=see?0:Math.max(0,D.length-1),n0=V.names.length,act=V.phase==='draw'||V.phase==='play';
   const play=my&&V.phase==='play',fit=V.melds.map(m=>play&&sel.length&&R.ways(V,sel,m).length>0);
-  $('table').innerHTML=V.melds.map((m,i)=>{const cs=m.type==='set'?m.cards.slice().sort((a,b)=>a.as-b.as):m.cards;return`<button class="meld ${fit[i]?'fit':''}" data-m="${i}" aria-label="${m.type==='set'?'Set':'Run'}: ${cs.map(e=>K.cname(e.as)+(R.isJ(e.c)?' (joker)':'')).join(', ')}">${cs.map(shown).join('')}</button>`}).join('')||'<p>Sets and runs go here</p>';
+  const plate=i=>`<button class="pl ${V.turn===i&&act?'on':''} ${focus===i?'focus':''}" id="pl${i}" data-p="${i}" ${side?'tabindex="-1"':`aria-label="Show the cards ${esc(V.names[i])} put down"`}><b>${esc(V.names[i])}</b> <span>${V.scores[i]}${V.points[i]&&act?` (+${V.points[i]})`:''} <s>·</s> ${V.counts[i]} card${V.counts[i]===1?'':'s'}</span></button>`;
+  const meld=(m,i,css='')=>{const o=R.ownerOf(m),cs=m.type==='set'?m.cards.slice().sort((a,b)=>a.as-b.as):m.cards;return`<button class="meld ${fit[i]?'fit':''}" data-m="${i}" style="${css}" aria-label="${esc(V.names[o])}, ${m.type==='set'?'set':'run'}: ${cs.map(e=>K.cname(e.as)+(R.isJ(e.c)?' (joker)':'')).join(', ')}">${cs.map(e=>shown(e,o)).join('')}</button>`};
+  const mine2=i=>V.melds.map((m,k)=>[m,k]).filter(x=>R.ownerOf(x[0])===i);
+  const piles=`<div id="piles"><div class="deck"><div class="card down ${draw?'can':''}" id="stock" role="button" tabindex="${draw?0:-1}" aria-label="Deck, ${V.stockLeft} cards">${K.BACK}</div><span>Deck ${V.stockLeft}</span></div><div class="heap"><div id="pile" class="${see?'fan':''} ${rule==='all'&&draw&&D.length?'whole':''}">${D.slice(from).map((c,i)=>card(c,draw&&rule!=='all'?R.canTake(V,from+i)?'can':'no':'',`data-d="${from+i}" role="button" tabindex="${draw&&(rule!=='all'||i===D.length-1)?0:-1}" aria-label="${K.cname(c)}${rule==='all'?'. Take all '+D.length+' discards':''}"`)).join('')||'<em>Empty</em>'}</div><span>Discards${see&&D.length>1?' '+D.length:''}</span></div></div>`;
+  const scrolls={};document.querySelectorAll('[data-scroll]').forEach(e=>scrolls[e.dataset.scroll]=e.scrollTop);
+  $('stage').classList.toggle('sides',side);
+  if(side){ // two to four players: everyone's cards lie on their own side of the table
+    const ch=tw*1.420,cen=W<560?136:Math.min(360,W*.34),sw=(W-cen-28)/2,rowH=midH-2*(ch+14)-46,spot=n0===2?['s','n']:n0===3?['s','w','e']:['s','w','n','e'];
+    const area=i=>{const k=spot[(i-V.me+n0)%n0],L=mine2(i),tall=k==='w'||k==='e',links=L.reduce((a,[m])=>a+m.cards.length-1,0);
+      const row=Math.max(tw*.38,Math.min(tw*.46,(W-(W<560?24:190)-L.length*(tw+10))/Math.max(1,links))),vs=Math.max(ch*.44,Math.min(ch+6,(rowH-ch)/Math.max(1,L.length-1)));
+      return`<section class="area ${k}" aria-label="${esc(V.names[i])}">${plate(i)}<div class="laid" data-scroll="${k}">${L.map(([m,x],j)=>meld(m,x,tall?`--step:${Math.max(tw*.2,Math.min(tw*.46,(sw-tw-8)/Math.max(1,m.cards.length-1)))}px;${j?`margin-top:${vs-ch}px`:''}`:`--step:${row}px`)).join('')}</div></section>`};
+    $('seats').innerHTML='';$('mid').style.setProperty('--cen',cen+'px');$('mid').innerHTML=V.names.map((_,i)=>area(i)).join('')+piles;
+  }else{ // more players, or a short screen: groups are labelled, and a player's name shows only theirs
+    if(play&&sel.length)focus=-1;
+    const order=V.names.map((_,i)=>(V.me+i)%n0).filter(i=>focus<0?mine2(i).length:i===focus);
+    $('seats').innerHTML=V.names.map((_,i)=>plate(i)).join('');
+    $('mid').innerHTML=piles+`<div id="table" data-scroll="t">${order.map(i=>`<section class="own"><h3>${esc(V.names[i])}${focus===i?' <button class="alt" id="tAll">Show all</button>':''}</h3><div class="laid">${mine2(i).map(([m,x])=>meld(m,x,`--step:${tw*.46}px`)).join('')||'<p>Nothing put down yet</p>'}</div></section>`).join('')||'<p>Sets and runs go here</p>'}</div>`;
+  }
+  if(see)$('pile').scrollTop=1e5;   // newest discards in view
+  document.querySelectorAll('[data-scroll]').forEach(e=>{if(scrolls[e.dataset.scroll])e.scrollTop=scrolls[e.dataset.scroll]});
   const step=Math.min(cw*.86,(W-20-cw)/Math.max(1,n-1))-cw;
   $('hand').innerHTML=hand.map((c,i)=>card(c,(sel.includes(c)?'sel ':'')+(dead.has(c)?'dead ':'')+(hint.includes(c)?'hint ':'')+(V.must===c?'must':''),`style="${i?`margin-left:${step}px;`:''}z-index:${i+1}" role="button" tabindex="0" aria-pressed="${sel.includes(c)}" aria-label="${K.cname(c)}${dead.has(c)?', dead':''}"`)).join('');
   spread();
@@ -144,7 +183,9 @@ function lay(kind,m){ // ask only when a joker could stand for more than one car
   d.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{d.close();go(W[b.dataset.w])});$('dNo').onclick=()=>d.close();
 }
 $('stage').addEventListener('click',e=>{
-  const t=e.target.closest('button,.card,.meld');if(!t)return;
+  const t=e.target.closest('.meld,button,.card');if(!t)return;
+  if(t.id==='tAll'){focus=-1;return render()}
+  if(t.dataset.p!==undefined){if(!$('stage').classList.contains('sides')){focus=focus===+t.dataset.p?-1:+t.dataset.p;render()}return}
   if(t.id==='tSort'){opt.sort=opt.sort==='suit'?'rank':'suit';save();return render()}
   if(t.id==='tScore')return sheet();if(t.id==='tNext')return nextRound();if(t.id==='tNew')return fresh();
   if(t.id==='tMeld')return lay('meld');if(t.id==='tDiscard')return me({t:'discard',c:sel[0]});
@@ -156,7 +197,7 @@ $('stage').addEventListener('click',e=>{
 $('stage').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.card')){e.preventDefault();const c=e.target.dataset.c,h=e.target.closest('#hand');e.target.click();if(h){const q=$('hand').querySelector(`[data-c="${c}"]`);if(q)q.focus()}}});
 $('bHint').onclick=()=>{
   if(!mine())return say('Wait for your turn');const a=R.think(V,'normal');
-  if(a.t==='draw')return say(a.from==='stock'?'Draw from the deck':`Take the ${K.cname(V.discard[a.i])}`);
+  if(a.t==='draw')return say(a.from==='stock'?'Draw from the deck':V.rules.pile==='all'?'Take the discards':`Take the ${K.cname(V.discard[a.i])}`);
   if(a.t==='discard'){sel=[];hint=[a.c];return say(`Discard the ${K.cname(a.c)}`)}
   sel=a.cards.slice();hint=sel.slice();say(a.t==='meld'?'Lay these down':'Add this to the lit group')};
 function goal(r){return r.end==='score'?`First to ${r.target} points, checked after each round`:r.end==='rounds'?`Round ${V.round} of ${r.rounds}`:'Playing until you stop'}
@@ -176,7 +217,7 @@ $('bNew').onclick=()=>{
   <div class="field"><label for="handsz">Cards each</label><select id="handsz"></select></div>
   <div class="field"><label for="jokers">Jokers in the deck</label><select id="jokers">${[0,1,2,3,4].map(n=>`<option ${n===r.jokers?'selected':''}>${n}</option>`).join('')}</select></div>
   ${K.radios('joker',r.joker,[['dead','Dead card: the card a joker stands for cannot be played by anyone'],['dup','Duplicates: the real card can still be played elsewhere']],'When a joker is played')}
-  ${K.radios('pile',r.pile,[['top','Top card only'],['any','Any card, with all the cards above it, if you play it at once']],'Taking from the discards')}
+  ${K.radios('pile',r.pile,[['all','The whole pile: every card shows, and you take them all'],['top','Top card only'],['any','Any card, with all the cards above it, if you play it at once']],'Taking from the discards')}
   ${K.radios('end',r.end,[['score','Play to a score'],['rounds','Play a number of rounds'],['never','Play until you stop']],'How the game ends')}
   <div class="field" id="fT"><label for="target">Score to reach</label><input class="num" id="target" type="number" inputmode="numeric" min="10" max="10000" value="${r.target}"></div>
   <div class="field" id="fR"><label for="rounds">Rounds</label><input class="num" id="rounds" type="number" inputmode="numeric" min="1" max="100" value="${r.rounds}"></div>
@@ -189,7 +230,7 @@ $('bNew').onclick=()=>{
 };
 $('bOpt').onclick=()=>{
   const d=K.open(`<h2>Options</h2>${K.radios('style',K.style(),[['classic','Classic green'],['lamplight','Lamplight']],'Style')}${K.deckRadios()}${K.handRadios()}${K.radios('level',opt.level,[['easy','Easy'],['normal','Normal'],['hard','Hard']],'Computer players')}${K.radios('speed',opt.speed,[['1.6','Relaxed'],['1','Normal'],['0.45','Quick']],'Speed')}<label><input type="checkbox" id="sound" ${opt.sound?'checked':''}>Sound</label><p>Players, hand size, jokers and how the game ends are under New.</p>
-  <details><summary>How to play</summary><p>On your turn, draw a card, lay down any sets or runs you like, then discard. A set is three or four cards of one rank in different suits. A run is three or more cards in a row in one suit. You can also add cards to any group on the table. The round ends when someone has no cards left. If the deck runs out, the discards are turned over, and the round also ends once play goes around the table with nobody laying down a card.</p><p>Cards you lay down score their number. Ten, jack, queen and king score 10. An ace scores 20, or 1 when it is used low, as in ace, 2, 3. Cards left in your hand count against you: the same values, with 20 for an ace and 35 for a joker.</p></details>${K.links('gin-rummy')}<div class="row-btn"><button class="go" id="dOk">Done</button></div>`);
+  <details><summary>How to play</summary><p>On your turn, draw from the deck or take the discards, lay down any sets or runs you like, then discard. A set is three or four cards of one rank in different suits. A run is three or more cards in a row in one suit. You can also add cards to any group on the table. The round ends when someone has no cards left. If the deck runs out, the discards are turned over, and the round also ends once play goes around the table with nobody laying down a card.</p><p>Cards you lay down score their number. Ten, jack, queen and king score 10. An ace scores 20, or 1 when it is used low, as in ace, 2, 3. Cards left in your hand count against you: the same values, with 20 for an ace and 35 for a joker.</p></details>${K.links('gin-rummy')}<div class="row-btn"><button class="go" id="dOk">Done</button></div>`);
   d.onchange=e=>{const t=e.target;if(K.look(t))render();if(t.name==='style'){K.setStyle(t.value);if(!guest)push();render()}if(t.name==='level')opt.level=t.value;if(t.name==='speed')opt.speed=+t.value;if(t.id==='sound')opt.sound=t.checked;save()};$('dOk').onclick=()=>d.close();
 };
 

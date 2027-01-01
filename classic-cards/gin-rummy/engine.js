@@ -4,7 +4,7 @@
 // in a run, from 0 (ace low) through 12 (king) to 13 (ace high).
 const Rummy=(()=>{
 const suit=c=>c/13|0,rank=c=>c%13,isJ=c=>c>=52,cardAt=(s,pos)=>s*13+(pos===0?12:pos-1),posOf=c=>rank(c)+1;
-const RULES={players:4,hand:0,jokers:2,joker:'dead',pile:'top',end:'score',target:300,rounds:5};
+const RULES={players:4,hand:0,jokers:2,joker:'dead',pile:'all',end:'score',target:300,rounds:5};
 const autoHand=n=>n<=3?8:n<=5?7:n<=7?6:n===8?5:4;
 const maxHand=(n,j)=>Math.min(13,Math.floor((52+j-4)/n));
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -63,6 +63,7 @@ function ways(S,cards,M){
   }
   return out;
 }
+const ownerOf=m=>m.owner===undefined?m.cards[0].by:m.owner;   // whoever laid the group down first
 const gain=(w,cards)=>w.cards.filter(e=>cards.includes(e.c)).reduce((a,e)=>a+worth(e),0);
 
 // Candidate plays from a hand: new melds and additions to table melds
@@ -84,6 +85,7 @@ const canUse=(S,hand,c)=>plays(S,hand).some(p=>p.cards.includes(c));
 const handAfterDraw=(S,i)=>[...S.hands[S.turn],...S.discard.slice(i)];
 function canTake(S,i){ // i is a place in the discard pile
   if(S.phase!=='draw'||!S.discard[i]&&S.discard[i]!==0)return false;
+  if(S.rules.pile==='all')return i===0;      // the whole pile or nothing
   if(i===S.discard.length-1)return true;
   return S.rules.pile==='any'&&canUse(S,handAfterDraw(S,i),S.discard[i]);
 }
@@ -94,8 +96,8 @@ function act(S,a){
   if(a.t==='draw'){
     if(S.phase!=='draw')return'You have already drawn';
     if(a.from==='stock'){if(!S.stock.length)refill(S);if(!S.stock.length){endRound(S,null);return''}h.push(S.stock.pop());S.took=null;S.last={p,t:'stock'}}
-    else{const i=a.i===undefined?S.discard.length-1:a.i;if(!Number.isInteger(i)||!canTake(S,i))return S.rules.pile==='any'?'You can only take that card if you can play it now':'Only the top card can be taken';
-      const deep=i<S.discard.length-1,t=S.discard.splice(i);h.push(...t);S.must=deep?t[0]:null;S.took=deep?null:t[0];S.last={p,t:'take',c:t[0],n:t.length}}
+    else{const all=S.rules.pile==='all',i=all?0:a.i===undefined?S.discard.length-1:a.i;if(!Number.isInteger(i)||!canTake(S,i))return S.rules.pile==='any'?'You can only take that card if you can play it now':'Only the top card can be taken';
+      const deep=!all&&i<S.discard.length-1,t=S.discard.splice(i);h.push(...t);S.must=deep?t[0]:null;S.took=t.length>1?null:t[0];S.last={p,t:'take',c:t[0],n:t.length}}
     S.phase='play';return''}
   if(S.phase!=='play')return S.phase==='draw'?'Draw a card first':'The round is over';
   if(a.t==='meld'||a.t==='add'){
@@ -103,7 +105,7 @@ function act(S,a){
     const M=a.t==='add'?S.melds[a.m]:null;if(a.t==='add'&&!M)return'Choose a group on the table';
     const W=ways(S,cs,M);if(!W.length){const d=deadCards(S);return cs.some(c=>d.has(c))?'That card is dead: a joker is standing in for it':M?'Those cards do not fit there':'Those cards do not make a set or a run'}
     const w=a.key?W.find(x=>x.key===a.key):W[0];if(!w)return'Choose what the joker stands for';
-    const rest=h.filter(c=>!cs.includes(c)),made={type:w.type,cards:w.cards.map(e=>e.by===undefined?{...e,by:p}:e)};
+    const rest=h.filter(c=>!cs.includes(c)),made={type:w.type,owner:M?ownerOf(M):p,cards:w.cards.map(e=>e.by===undefined?{...e,by:p}:e)};
     const before=S.melds.slice();if(M)S.melds[a.m]=made;else S.melds.push(made);
     if(S.must!==null&&!cs.includes(S.must)&&!canUse(S,rest,S.must)){S.melds=before;return'You must play the card you took from the pile first'}
     if(cs.includes(S.must))S.must=null;
@@ -149,6 +151,10 @@ function think(S,level='normal'){ // one action for the current player
   const p=S.turn,h=S.hands[p];
   if(S.phase==='draw'){
     const base=bestPlan(S,h).v;let pick={from:'stock',v:level==='easy'?14:level==='hard'?TUNE.t:7};
+    if(S.rules.pile==='all'){ // worth it when the new plays beat the cards it would be left holding
+      const t=S.discard,b=bestPlan(S,[...h,...t]),u=new Set(b.list.flatMap(x=>x.cards));
+      const v=b.v-base-t.filter(c=>!u.has(c)).reduce((a,c)=>a+penalty(c)*.7,0);
+      return t.length&&v>(level==='easy'?14:level==='hard'?2:6)?{t:'draw',from:'discard',i:0}:{t:'draw',from:'stock'}}
     const from=S.rules.pile==='any'?0:S.discard.length-1;
     for(let i=S.discard.length-1;i>=from&&S.discard.length-i<=(level==='easy'?1:12);i--){
       if(!canTake(S,i))continue;const t=S.discard.slice(i),H=[...h,...t],b=bestPlan(S,H,S.discard.length-1===i?null:t[0]);if(!b.list.length)continue;
@@ -170,5 +176,5 @@ function think(S,level='normal'){ // one action for the current player
 // What one player is allowed to see: other hands and the stock become counts
 function view(S,me){const V=JSON.parse(JSON.stringify(S));V.me=me;V.counts=S.hands.map(h=>h.length);V.stockLeft=S.stock.length;delete V.stock;
   const show=S.phase==='scored'||S.phase==='over';V.hands=S.hands.map((h,i)=>i===me||show?h.slice():[]);if(S.turn!==me){V.took=null}return V}
-return{TUNE,turnsLeft,RULES,autoHand,maxHand,newGame,deal,act,think,ways,plays,canTake,deadCards,view,penalty,worth,gain,isJ,suit,rank};
+return{ownerOf,TUNE,turnsLeft,RULES,autoHand,maxHand,newGame,deal,act,think,ways,plays,canTake,deadCards,view,penalty,worth,gain,isJ,suit,rank};
 })();

@@ -3,6 +3,9 @@ const Kit=(()=>{
 const suit=c=>c/13|0,rank=c=>c%13,RN=['2','3','4','5','6','7','8','9','10','J','Q','K','A'],SUITS=['clubs','diamonds','spades','hearts'];
 const WORDS={J:'Jack',Q:'Queen',K:'King',A:'Ace'},cname=c=>c>=52?'Joker':(WORDS[RN[rank(c)]]||RN[rank(c)])+' of '+SUITS[suit(c)];
 let retro=true;
+const HERE=document.currentScript.src.replace(/[^/]*$/,''),DECKS=[['paris','Paris 1898'],['nuremberg','Nuremberg, 1900s'],['english','English pattern'],['simple','Simple']];
+const deck=()=>{const d=load('cards-deck');return DECKS.some(x=>x[0]===d)?d:'paris'};
+const pic=f=>`<img class="art court" alt="" draggable="false" decoding="sync" src="${HERE}decks/${f}.webp">`;
 const BACK=`<svg class="back" viewBox="0 0 100 142"><rect width="100" height="142" fill="#fffaf0"/><rect x="5" y="5" width="90" height="132" rx="5" fill="#1f6f73"/><circle cx="50" cy="71" r="33" fill="#ffd479"/><g transform="translate(50 72) scale(.62)" fill="#1f4f5c"><path d="M0 0C-10-26-44-30-46-10-46 6-22 12 0 4 22 12 46 6 46-10 44-30 10-26 0 0Z"/><path d="M0 4C-16 8-26 22-16 30-6 32-1 18 0 8 1 18 6 32 16 30 26 22 16 8 0 4Z"/></g><g fill="#ffd479"><circle cx="18" cy="20" r="4"/><circle cx="82" cy="20" r="4"/><circle cx="18" cy="122" r="4"/><circle cx="82" cy="122" r="4"/></g></svg>`;
 // ---- art ----
 const P=['M12 2a4.700 4.700 0 0 1 4.300 6.600 4.700 4.700 0 1 1-2.900 8.300c.2 2.200 1 3.900 2.600 5.100H8c1.600-1.200 2.400-2.900 2.600-5.100a4.700 4.700 0 1 1-2.900-8.300A4.700 4.700 0 0 1 12 2Z',
@@ -24,12 +27,18 @@ function bust(r,s){ // original court figures: a lamplighter, a moth queen and a
 function face(c){
   if(c>=52)return jokerFace(c);
   const s=suit(c),r=rank(c),ic=`<svg viewBox="0 0 24 24"><path d="${P[s]}"/></svg>`;let art,big='';
-  if(r>=9&&r<12){const f=bust(r,s);art=`<svg class="art" viewBox="0 0 100 142"><rect x="26" y="10" width="48" height="122" ${retro?'fill="#fff" stroke="#1d3a7a"':'fill="#f7e3c8"'}/>${f}<g transform="rotate(180 50 71)">${f}</g><path d="M20 71H80" stroke="#e7a94b" stroke-width="2"/></svg>`}
+  if(r>=9&&r<12&&deck()!=='simple')art=pic(`${deck()}/${['jack','queen','king'][r-9]}-${SUITS[s]}`);
+  else if(r===12&&deck()!=='simple'){art=`<svg class="art pips" viewBox="0 0 100 142">${s===2?ornate():pip(s,50,71,2)}</svg>`;big=`<svg class="big" viewBox="0 0 24 24"><path d="${P[s]}"/></svg>`}
+  else if(r>=9&&r<12){const f=bust(r,s);art=`<svg class="art" viewBox="0 0 100 142"><rect x="26" y="10" width="48" height="122" ${retro?'fill="#fff" stroke="#1d3a7a"':'fill="#f7e3c8"'}/>${f}<g transform="rotate(180 50 71)">${f}</g><path d="M20 71H80" stroke="#e7a94b" stroke-width="2"/></svg>`}
   else{const ps=r===12?[[50,71]]:SP[r+2];
     art=`<svg class="art pips" viewBox="0 0 100 142">${ps.map(([x,y])=>pip(s,x,y,r===12?2:.72,y>72)).join('')}</svg>`;big=`<svg class="big" viewBox="0 0 24 24"><path d="${P[s]}"/></svg>`}
   return `${art}${big}<i>${RN[r]}${ic}</i><i class="b">${RN[r]}${ic}</i>${BACK}`}
 
-function jokerFace(c){ // an original jester, red or dark
+function ornate(){ // the ace of spades gets a large pip with white scrollwork
+  const half='<path d="M50 52C42 60 31 68 31 79 31 88 41 90 45 83 47 78 42 74 39 78M50 62C46 70 44 74 47 80M37 70C41 68 44 69 45 72M35 88C39 93 46 92 48 86"/><circle cx="39" cy="82" r="1.300" fill="#fff"/>';
+  return `${pip(2,50,71,3.100)}<g fill="none" stroke="#fff" stroke-width="1.300" stroke-linecap="round">${half}<g transform="translate(100 0) scale(-1 1)">${half}</g><path d="M50 46V88"/><path fill="#fff" stroke="none" d="M50 39 52.500 44 50 49 47.500 44Z"/></g><g fill="none" stroke="currentColor" stroke-width="1"><path d="M27 36Q50 18 73 36M30 112Q50 124 70 112"/><path d="M34 31Q50 21 66 31" stroke-dasharray=".1 3" stroke-width="2" stroke-linecap="round"/></g>`}
+function jokerFace(c){
+  if(deck()!=='simple'){const A=c%2?'#1d3a7a':'#c8102e';return `${pic('paris/joker')}<i style="color:${A}">★</i><span class="jk" style="color:${A}">JOKER</span>${BACK}`} // an original jester, red or dark
   const A=c%2?'#1d3a7a':'#c8102e',B='#f2c230';
   return `<svg class="art joker" viewBox="0 0 100 142"><path d="M50 62C44 40 24 34 16 48 24 48 28 56 30 70ZM50 62C56 40 76 34 84 48 76 48 72 56 70 70Z" fill="${A}"/><path d="M34 66Q36 30 50 22 64 30 66 66Z" fill="${B}"/><circle cx="16" cy="50" r="5" fill="${B}"/><circle cx="84" cy="50" r="5" fill="${B}"/><circle cx="50" cy="20" r="5" fill="${A}"/><ellipse cx="50" cy="76" rx="17" ry="18" fill="#f6cfa9"/><path d="M31 66Q50 54 69 66L67 71Q50 61 33 71Z" fill="${A}"/><circle cx="44" cy="74" r="2.200" fill="#2b1630"/><circle cx="56" cy="74" r="2.200" fill="#2b1630"/><path d="M41 82Q50 92 59 82" stroke="#2b1630" stroke-width="2" fill="none"/><path d="M28 98 36 91 43 101 50 92 57 101 64 91 72 98 64 112H36Z" fill="${A}"/><text x="50" y="131" text-anchor="middle" font-size="17" font-weight="700" fill="${A}" font-family="Georgia,serif">JOKER</text></svg><i style="color:${A}">★</i>${BACK}`}
 // An original engraved back: Greek key frame, laurel border, scrolling vines, an urn at each end and a rosette
@@ -55,10 +64,14 @@ let AC;const snd=(f,d=.07,g=.12)=>{try{AC=AC||new(window.AudioContext||window.we
 const open=html=>{const d=document.getElementById('dlg');d.onchange=null;d.innerHTML=html;if(!d.open)d.showModal();return d};
 // Let the page breathe between slices of work. Unlike setTimeout, this is not slowed down in a background tab.
 const breathe=()=>new Promise(r=>{const c=new MessageChannel();c.port1.onmessage=()=>{c.port1.close();r()};c.port2.postMessage(0)});
+// Look settings shared by every game: card faces and card size (a multiplier used by each layout)
+const SIZES=[['1','Standard'],['1.22','Large'],['1.42','Extra large']],size=()=>{const v=String(load('cards-size'));return SIZES.some(x=>x[0]===v)?+v:1.22};
+const deckRadios=()=>radios('deck',deck(),DECKS,'Card faces')+radios('size',size(),SIZES,'Card size');
+const look=t=>{if(t.name==='deck')store('cards-deck',t.value);else if(t.name==='size')store('cards-size',t.value);else return false;return true};
 const radios=(name,val,items,title)=>`<fieldset><legend>${title}</legend>${items.map(([v,t])=>`<label><input type="radio" name="${name}" id="${name}-${v}" value="${v}" ${String(val)===String(v)?'checked':''}>${t}</label>`).join('')}</fieldset>`;
 const GAMES=[['hearts','Hearts'],['gin-rummy','Gin Rummy'],['solitaire','Solitaire'],['freecell','FreeCell']];
 const links=here=>`<nav class="links" aria-label="Other games">${GAMES.filter(g=>g[0]!==here).map(g=>`<a href="../${g[0]}/index.html">${g[1]}</a>`).join('')}</nav>`;
-return{breathe,suit,rank,RN,SUITS,cname,esc,suitSvg,load,store,snd,open,radios,links,BACK,
+return{deckRadios,look,size,breathe,suit,rank,RN,SUITS,cname,esc,suitSvg,load,store,snd,open,radios,links,BACK,
   face:(c,classic)=>{retro=classic;return face(c)},
   style:()=>load('cards-style')||'classic',
   setStyle:v=>{store('cards-style',v);document.body.classList.toggle('classic',v==='classic')}};

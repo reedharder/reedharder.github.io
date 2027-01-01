@@ -198,11 +198,11 @@ function applyStyle(){document.body.classList.toggle('classic',classic());els.fo
 // ---- layout: every card's place follows from the game state ----
 function layout(){
   const W=stage.clientWidth,H=stage.clientHeight;if(!W||!H)return;
-  const two=W<560&&H>W,cw=two?Math.min((W-16)/6.100,H/8.200):Math.min(H*.25/1.420,118,(W-24)/5.400),ch=cw*1.420;
+  const z=Kit.size(),two=W<560&&H>W,cw=two?Math.min((W-16)/6.100*(1+(z-1)*.6),H/8.200*z):Math.min(H*.25*z/1.420,118*z,(W-24)/5.400*(1+(z-1)*.5)),ch=cw*1.420;
   const st=stage.style,N=names();st.setProperty('--cw',cw+'px');st.setProperty('--ch',ch+'px');const av=H<430?34:two?44:58;st.setProperty('--av',av+'px');st.setProperty('--t',(still?0:.34*opt.speed)+'s');
   stage.classList.toggle('small',cw<76);
-  const handTop=two?H-ch*1.680-10:H-ch-10,os=.56,ow=cw*os,stp=ow*.2,topH=ch*os,cy=(topH+12+handTop)/2-(two?0:6),cx=W/2;
-  const side=Math.max(two?30:46,ow*.9),colY=cy+(H<430?16:24);
+  const handTop=two?H-ch*1.680-10:H-ch-10,os=.56/Math.sqrt(z),ow=cw*os,stp=ow*.2,topH=ch*os,cy=(topH+12+handTop)/2-(two?0:6),cx=W/2;
+  const side=Math.max(two?30:46,ow*.9),colY=Math.min(cy+(H<430?16:24),handTop-ow-6*stp-(H<430?6:52));
   const home=[[cx,H+ch],[-ch,cy],[cx,-ch],[W+ch,cy]];
   const put=(c,x,y,z,o={})=>{const e=els[c];e.style.transform=`translate(${x-cw/2}px,${y-ch/2}px) rotate(${o.r||0}deg) scale(${o.s||1})`;e.style.zIndex=z;e.style.opacity=o.hide?0:1;
     const mine=!!o.mine;e.classList.toggle('mine',mine);e.classList.toggle('down',!!o.down);e.tabIndex=mine?0:-1;
@@ -218,7 +218,7 @@ function layout(){
   for(let p=1;p<4;p++){const o=G.hands[p].slice().sort((x,y)=>(x*7+G.handNo*11)%53-(y*7+G.handNo*11)%53);
     o.forEach((c,i)=>{const k=(i-(o.length-1)/2)*stp;
       p===2?put(c,cx+ow*.9+k,topH/2+6,10+i,{s:os,down:1}):put(c,p===1?side:W-side,colY+k+ow*.5,10+i,{s:os,r:90,down:1})})}
-  const off=[[0,.4],[-.82,0],[0,-.4],[.82,0]];
+  const oy=Math.max(.14,Math.min(.4,(handTop-topH-20-ch)/2/ch)),off=[[0,oy],[-.82,0],[0,-oy],[.82,0]];
   G.trick.forEach((t,i)=>put(t.c,cx+off[t.p][0]*cw,cy+off[t.p][1]*ch,40+i,{up:1}));
   const pos=(e,x,y)=>{e.style.left=x+'px';e.style.top=y+'px'};
   const sy=colY-ow*1.300-(H<430?22:44)+(classic()?av/2-4:0);pos($('s1'),side,Math.max(classic()?24:44,sy));pos($('s3'),W-side,Math.max(classic()?24:44,sy));pos($('s2'),cx+ow*.4-6*stp-8,topH/2+6);
@@ -320,9 +320,9 @@ $('bNew').onclick=()=>{if(guest())return Net.show();if(!G.rounds.length&&!G.tric
   $('dNo').onclick=()=>dlg.close();$('dYes').onclick=()=>{fresh();dlg.close()}};
 $('bOpt').onclick=()=>{
   const R=(n,v,t)=>`<label><input type="radio" name="${n}" id="${n}-${v}" value="${v}" ${String(opt[n])===String(v)?'checked':''}>${t}</label>`;
-  open(`<h2>Options</h2><fieldset><legend>Style</legend>${R('style','classic','Classic: green table, North, South, East and West')}${R('style','lamplight','Lamplight: animal opponents, raspberry table')}</fieldset><fieldset><legend>Computer players</legend>${R('level','easy','Easy: makes careless plays')}${R('level','normal','Normal: plays sensibly')}${R('level','hard','Hard: tries out each card before playing')}</fieldset><fieldset><legend>Speed</legend>${R('speed','1.6','Relaxed')}${R('speed','1','Normal')}${R('speed','0.45','Quick')}</fieldset><label><input type="checkbox" id="sound" ${opt.sound?'checked':''}>Sound</label>
+  open(`<h2>Options</h2><fieldset><legend>Style</legend>${R('style','classic','Classic: green table, North, South, East and West')}${R('style','lamplight','Lamplight: animal opponents, raspberry table')}</fieldset>${Kit.deckRadios()}<fieldset><legend>Computer players</legend>${R('level','easy','Easy: makes careless plays')}${R('level','normal','Normal: plays sensibly')}${R('level','hard','Hard: tries out each card before playing')}</fieldset><fieldset><legend>Speed</legend>${R('speed','1.6','Relaxed')}${R('speed','1','Normal')}${R('speed','0.45','Quick')}</fieldset><label><input type="checkbox" id="sound" ${opt.sound?'checked':''}>Sound</label>
   <details><summary>How to play</summary><p>Each heart costs 1 point and the queen of spades costs 13. Follow the suit that was led if you can; the highest card of that suit takes the trick. Hearts cannot be led until one has been played. Take all 26 points in a hand and everyone else gets them instead. The game ends when someone reaches 100.</p></details>${Kit.links('hearts')}<div class="row"><button class="go" id="dOk">Done</button></div>`);
-  dlg.onchange=e=>{const t=e.target;if(t.name==='style'){opt.style=t.value;say('');applyStyle();layout()}if(t.name==='level')opt.level=t.value;if(t.name==='speed')opt.speed=+t.value;if(t.id==='sound')opt.sound=t.checked;save()};
+  dlg.onchange=e=>{const t=e.target;if(Kit.look(t)){applyStyle();layout()}if(t.name==='style'){opt.style=t.value;say('');applyStyle();layout()}if(t.name==='level')opt.level=t.value;if(t.name==='speed')opt.speed=+t.value;if(t.id==='sound')opt.sound=t.checked;save()};
   $('dOk').onclick=()=>dlg.close()};
 addEventListener('keydown',e=>{if(!dlg.open&&!e.metaKey&&!e.ctrlKey&&e.key.toLowerCase()==='h')$('bHint').click()});
 

@@ -110,7 +110,7 @@ function prompt(){
 function render(){
   if(!V)return;const before={};if(!still)document.querySelectorAll('.card[data-c]').forEach(e=>before[e.dataset.c]=e.getBoundingClientRect());
   const stage=$('stage'),W=stage.clientWidth,H=stage.clientHeight,hand=V.hands[V.me].slice(),n=Math.max(hand.length,1);
-  const cw=Math.min(W<560?66:112,H*.2/1.420,(W-20)/Math.min(n*.5+.5,7)),tw=Math.max(38,Math.min(W<560?46:72,H*.13/1.420));
+  const z=K.size(),cw=Math.min((W<560?66:112)*z,H*.2*z/1.420,(W-20)/Math.min(n*.5+.5,7/z)),tw=Math.max(38,Math.min((W<560?46:72)*z,H*.13*z/1.420));
   stage.style.setProperty('--cw',cw+'px');stage.style.setProperty('--ch',cw*1.420+'px');stage.style.setProperty('--tw',tw+'px');$('hand').className=cw<76?'small':'';$('mid').className=tw<76?'small':'';
   const key=opt.sort==='suit'?c=>c:c=>c>=52?99+c:R.rank(c)*4+R.suit(c);hand.sort((a,b)=>key(a)-key(b));
   const my=mine(),dead=R.deadCards(V);
@@ -180,9 +180,9 @@ $('bNew').onclick=()=>{
   $('dYes').onclick=()=>{const q=n=>d.querySelector(`[name=${n}]:checked`).value;rules={players:+$('players').value,hand:+$('handsz').value,jokers:+$('jokers').value,joker:q('joker'),pile:q('pile'),end:q('end'),target:num('target',10,10000,300),rounds:num('rounds',1,100,5)};d.close();fresh()};
 };
 $('bOpt').onclick=()=>{
-  const d=K.open(`<h2>Options</h2>${K.radios('style',K.style(),[['classic','Classic green'],['lamplight','Lamplight']],'Style')}${K.radios('level',opt.level,[['easy','Easy'],['normal','Normal'],['hard','Hard']],'Computer players')}${K.radios('speed',opt.speed,[['1.6','Relaxed'],['1','Normal'],['0.45','Quick']],'Speed')}<label><input type="checkbox" id="sound" ${opt.sound?'checked':''}>Sound</label><p>Players, hand size, jokers and how the game ends are under New.</p>
+  const d=K.open(`<h2>Options</h2>${K.radios('style',K.style(),[['classic','Classic green'],['lamplight','Lamplight']],'Style')}${K.deckRadios()}${K.radios('level',opt.level,[['easy','Easy'],['normal','Normal'],['hard','Hard']],'Computer players')}${K.radios('speed',opt.speed,[['1.6','Relaxed'],['1','Normal'],['0.45','Quick']],'Speed')}<label><input type="checkbox" id="sound" ${opt.sound?'checked':''}>Sound</label><p>Players, hand size, jokers and how the game ends are under New.</p>
   <details><summary>How to play</summary><p>On your turn, draw a card, lay down any sets or runs you like, then discard. A set is three or four cards of one rank in different suits. A run is three or more cards in a row in one suit. You can also add cards to any group on the table. The round ends when someone has no cards left. If the deck runs out, the discards are turned over, and the round also ends once play goes around the table with nobody laying down a card.</p><p>Cards you lay down score their number. Ten, jack, queen and king score 10. An ace scores 20, or 1 when it is used low, as in ace, 2, 3. Cards left in your hand count against you: the same values, with 20 for an ace and 35 for a joker.</p></details>${K.links('gin-rummy')}<div class="row-btn"><button class="go" id="dOk">Done</button></div>`);
-  d.onchange=e=>{const t=e.target;if(t.name==='style'){K.setStyle(t.value);if(!guest)push();render()}if(t.name==='level')opt.level=t.value;if(t.name==='speed')opt.speed=+t.value;if(t.id==='sound')opt.sound=t.checked;save()};$('dOk').onclick=()=>d.close();
+  d.onchange=e=>{const t=e.target;if(K.look(t))render();if(t.name==='style'){K.setStyle(t.value);if(!guest)push();render()}if(t.name==='level')opt.level=t.value;if(t.name==='speed')opt.speed=+t.value;if(t.id==='sound')opt.sound=t.checked;save()};$('dOk').onclick=()=>d.close();
 };
 
 K.setStyle(K.style());

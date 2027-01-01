@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>FreeCell</title>
+<meta name="description" content="FreeCell with numbered deals, undo, hints that look for a full solution, and statistics.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&family=Yeseva+One&display=swap">
+<link rel="stylesheet" href="../shared/base.css">
+</head><body>
+<div id="app">
+<header><h1>FreeCell</h1><a class="home" href="../index.html">Games</a><button id="bNew">New</button><button id="bUndo">Undo</button><button id="bHint">Hint</button><button id="bStats">Stats</button><button id="bOpt">Options</button></header>
+<main id="stage" class="row felt"><div id="slots"></div><div id="cards"></div>
+<div id="msg" role="status" aria-live="polite" style="bottom:4px;z-index:600"></div>
+<div id="act" style="z-index:550" hidden><button class="go" id="bAct">Finish the game</button></div></main>
+<footer id="hud"></footer>
+</div>
+<dialog id="dlg"></dialog>
+<script src="../shared/kit.js"></script>
+<script src="../shared/patience.js"></script>
+<script>Patience({kind:'freecell',key:'freecell-v1',dir:'freecell'})</script>
+</body></html>

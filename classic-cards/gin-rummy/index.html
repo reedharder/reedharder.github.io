@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&family=Yeseva+One&display=swap">
-<link rel="stylesheet" href="../shared/base.css?v=975c981b22">
+<link rel="stylesheet" href="../shared/base.css?v=3f4a5a4ea2">
 <style>
 #stage{display:flex;flex-direction:column}
 #seats{display:flex;flex-wrap:wrap;gap:6px;padding:8px;justify-content:center;flex:none}
@@ -27,7 +27,7 @@
 #log{flex:none;text-align:center;font-size:14px;min-height:22px;padding:2px 8px;font-weight:700}
 #tray{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:6px 8px;flex:none}#tray .go,#tray .alt{padding:0 16px;min-height:44px}#tray .alt:disabled{opacity:.55;cursor:default}
 #hand{flex:none;display:flex;justify-content:center;padding:16px 8px max(10px,env(safe-area-inset-bottom,0px))}
-#hand .card.sel{transform:translateY(-12px)}#hand .card.dead{background:#c9c4c0}#hand .card.hint{box-shadow:0 0 0 4px #ffd479}#hand .card.must{box-shadow:0 0 0 3px #4da3ff}
+#hand.tight{justify-content:flex-start;padding-left:0;padding-right:0}#hand.tight .card{transition:margin .16s}#hand .card.sel{transform:translateY(-12px)}#hand .card.dead{background:#c9c4c0}#hand .card.hint{box-shadow:0 0 0 4px #ffd479}#hand .card.must{box-shadow:0 0 0 3px #4da3ff}
 .small .card i{font-size:calc(var(--cw)*.36)}
 .card.wild i{width:auto;left:5%;font-size:calc(var(--cw)*.34)}.card.wild i svg{margin:4% auto 0}
 .card .joker{transform:none!important}.small .card .joker{transform:translate(8%,10%) scale(.88)!important}
@@ -46,9 +46,9 @@ fieldset .field{min-height:46px}
 <div id="tray"></div><div id="hand"></div>
 </main></div>
 <dialog id="dlg"></dialog>
-<script src="../shared/kit.js?v=975c981b22"></script>
-<script src="../shared/net.js?v=975c981b22"></script>
-<script src="engine.js?v=975c981b22"></script>
+<script src="../shared/kit.js?v=3f4a5a4ea2"></script>
+<script src="../shared/net.js?v=3f4a5a4ea2"></script>
+<script src="engine.js?v=3f4a5a4ea2"></script>
 <script>
 {
 const $=i=>document.getElementById(i),K=Kit,R=Rummy,KEY='gin-rummy-v1',dlg=$('dlg'),esc=K.esc;
@@ -56,6 +56,7 @@ const classic=()=>K.style()==='classic',still=matchMedia('(prefers-reduced-motio
 const ANIMALS=['Odile','Bram','Tansy','Juno','Otto','Wren','Moss','Hazel','Pike'],COMPASS=['Southwest','West','Northwest','North','Northeast','East','Southeast','Zenith','Nadir'];
 const D=K.load(KEY)||{};
 let S=D.S,V=null,opt=Object.assign({level:'normal',speed:1,sound:true,sort:'suit'},D.opt),rules={...R.RULES,...D.rules},st=Object.assign({played:0,won:0},D.st);
+let peek=-1;   // the card opened up in a tight hand
 let sel=[],hint=[],note='',timer=null,sentTo={},guest=false,err='';
 const save=()=>K.store(KEY,{S,opt,rules,st}),snd=(...a)=>opt.sound&&K.snd(...a);
 const seats=n=>Array.from({length:n},(_,i)=>({id:i?null:'me',name:''}));
@@ -110,8 +111,8 @@ function prompt(){
 function render(){
   if(!V)return;const before={};if(!still)document.querySelectorAll('.card[data-c]').forEach(e=>before[e.dataset.c]=e.getBoundingClientRect());
   const stage=$('stage'),W=stage.clientWidth,H=stage.clientHeight,hand=V.hands[V.me].slice(),n=Math.max(hand.length,1);
-  const z=K.size(),cw=Math.min((W<560?66:112)*z,H*.2*z/1.420,(W-20)/Math.min(n*.5+.5,7/z)),tw=Math.max(38,Math.min((W<560?46:72)*z,H*.13*z/1.420));
-  stage.style.setProperty('--cw',cw+'px');stage.style.setProperty('--ch',cw*1.420+'px');stage.style.setProperty('--tw',tw+'px');$('hand').className=cw<76?'small':'';$('mid').className=tw<76?'small':'';
+  const z=K.size(),tight=K.tight(),cw=tight?Math.min((W<560?76:112)*z,H*.2*z/1.420,(W-20)/(1+(n-1)*.27)):Math.min((W<560?66:112)*z,H*.2*z/1.420,(W-20)/Math.min(n*.5+.5,7/z)),tw=Math.max(38,Math.min((W<560?46:72)*z,H*.13*z/1.420));
+  stage.style.setProperty('--cw',cw+'px');stage.style.setProperty('--ch',cw*1.420+'px');stage.style.setProperty('--tw',tw+'px');$('hand').className=(cw<(tight?64:76)?'small ':'')+(tight?'tight':'');$('mid').className=tw<76?'small':'';
   const key=opt.sort==='suit'?c=>c:c=>c>=52?99+c:R.rank(c)*4+R.suit(c);hand.sort((a,b)=>key(a)-key(b));
   const my=mine(),dead=R.deadCards(V);
   $('seats').innerHTML=V.names.map((x,i)=>`<div class="pl ${V.turn===i&&(V.phase==='draw'||V.phase==='play')?'on':''}" id="pl${i}"><b>${esc(x)}</b> <span>${V.scores[i]}${V.points[i]&&V.phase!=='scored'&&V.phase!=='over'?` (+${V.points[i]})`:''} · ${V.counts[i]} card${V.counts[i]===1?'':'s'}</span></div>`).join('');
@@ -121,6 +122,7 @@ function render(){
   $('table').innerHTML=V.melds.map((m,i)=>{const cs=m.type==='set'?m.cards.slice().sort((a,b)=>a.as-b.as):m.cards;return`<button class="meld ${fit[i]?'fit':''}" data-m="${i}" aria-label="${m.type==='set'?'Set':'Run'}: ${cs.map(e=>K.cname(e.as)+(R.isJ(e.c)?' (joker)':'')).join(', ')}">${cs.map(shown).join('')}</button>`}).join('')||'<p>Sets and runs go here</p>';
   const step=Math.min(cw*.86,(W-20-cw)/Math.max(1,n-1))-cw;
   $('hand').innerHTML=hand.map((c,i)=>card(c,(sel.includes(c)?'sel ':'')+(dead.has(c)?'dead ':'')+(hint.includes(c)?'hint ':'')+(V.must===c?'must':''),`style="${i?`margin-left:${step}px;`:''}z-index:${i+1}" role="button" tabindex="0" aria-pressed="${sel.includes(c)}" aria-label="${K.cname(c)}${dead.has(c)?', dead':''}"`)).join('');
+  spread();
   const tl=R.turnsLeft(V);$('log').textContent=lastText()+(tl!==null&&(V.phase==='draw'||V.phase==='play')?`. Round ends in ${tl} turn${tl===1?'':'s'} unless someone lays down a card`:'');$('msg').textContent=prompt();
   const B=(id,t,on,go)=>`<button class="${go?'go':'alt'}" id="${id}" ${on?'':'disabled'}>${t}</button>`;
   $('tray').innerHTML=V.phase==='scored'?B('tScore','See scores',1)+(guest?'':B('tNext','Next round',1,1)):V.phase==='over'?B('tScore','See scores',1)+(guest?'':B('tNew','New game',1,1)):
@@ -129,6 +131,12 @@ function render(){
     if(!b&&Object.keys(before).length){if(e.parentElement===$('hand'))b=sr;else if(V.last&&V.last.p!==V.me&&(e.classList.contains('new')||e.dataset.d&&V.last.c===+e.dataset.c)){const s=$('pl'+V.last.p);b=s&&s.getBoundingClientRect()}}
     if(b&&(Math.abs(a.x-b.x)>3||Math.abs(a.y-b.y)>3))e.animate([{transform:`translate(${b.x-a.x}px,${b.y-a.y}px) scale(${b.width&&a.width?Math.min(1.5,b.width/a.width):1})`,transformOrigin:'0 0'},{transform:getComputedStyle(e).transform==='none'?'none':getComputedStyle(e).transform,transformOrigin:'0 0'}],{duration:260*opt.speed,easing:'cubic-bezier(.25,.8,.35,1)'})})}
 }
+function spread(){ // place the cards of a tight hand, with one opened
+  if(!K.tight())return;const H=$('hand'),e=[...H.children],cw=parseFloat($('stage').style.getPropertyValue('--cw')),x=K.fan(e.length,cw,$('stage').clientWidth,e.findIndex(q=>+q.dataset.c===peek));
+  e.forEach((q,i)=>q.style.marginLeft=(i?x[i]-x[i-1]-cw:x[0])+'px')}
+$('hand').addEventListener('pointerover',e=>{if(e.pointerType!=='mouse'||!K.tight())return;const t=e.target.closest('.card'),c=t?+t.dataset.c:-1;if(c!==peek){peek=c;spread()}});
+$('hand').addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&peek>=0){peek=-1;spread()}});
+$('hand').addEventListener('focusin',e=>{if(!K.touch&&e.target.matches('.card:focus-visible')){peek=+e.target.dataset.c;spread()}});
 function lay(kind,m){ // ask only when a joker could stand for more than one card
   const cs=sel.slice(),W=R.ways(V,cs,kind==='add'?V.melds[m]:null);if(!W.length)return me({t:kind,m,cards:cs});
   const go=w=>me({t:kind,m,cards:cs,key:w.key});if(W.length===1)return go(W[0]);
@@ -140,7 +148,7 @@ $('stage').addEventListener('click',e=>{
   if(t.id==='tSort'){opt.sort=opt.sort==='suit'?'rank':'suit';save();return render()}
   if(t.id==='tScore')return sheet();if(t.id==='tNext')return nextRound();if(t.id==='tNew')return fresh();
   if(t.id==='tMeld')return lay('meld');if(t.id==='tDiscard')return me({t:'discard',c:sel[0]});
-  if(t.closest('#hand')){const c=+t.dataset.c;sel=sel.includes(c)?sel.filter(x=>x!==c):[...sel,c];note='';snd(640,.04,.06);return render()}
+  if(t.closest('#hand')){const c=+t.dataset.c;if(K.touch)peek=sel.includes(c)?-1:c;sel=sel.includes(c)?sel.filter(x=>x!==c):[...sel,c];note='';snd(640,.04,.06);return render()}
   if(t.id==='stock')return mine()&&V.phase==='draw'?me({t:'draw',from:'stock'}):0;
   if(t.dataset.d!==undefined)return mine()&&V.phase==='draw'?me({t:'draw',from:'discard',i:+t.dataset.d}):0;
   const m=t.closest('.meld');if(m&&mine()&&V.phase==='play'&&sel.length)lay('add',+m.dataset.m);
@@ -180,7 +188,7 @@ $('bNew').onclick=()=>{
   $('dYes').onclick=()=>{const q=n=>d.querySelector(`[name=${n}]:checked`).value;rules={players:+$('players').value,hand:+$('handsz').value,jokers:+$('jokers').value,joker:q('joker'),pile:q('pile'),end:q('end'),target:num('target',10,10000,300),rounds:num('rounds',1,100,5)};d.close();fresh()};
 };
 $('bOpt').onclick=()=>{
-  const d=K.open(`<h2>Options</h2>${K.radios('style',K.style(),[['classic','Classic green'],['lamplight','Lamplight']],'Style')}${K.deckRadios()}${K.radios('level',opt.level,[['easy','Easy'],['normal','Normal'],['hard','Hard']],'Computer players')}${K.radios('speed',opt.speed,[['1.6','Relaxed'],['1','Normal'],['0.45','Quick']],'Speed')}<label><input type="checkbox" id="sound" ${opt.sound?'checked':''}>Sound</label><p>Players, hand size, jokers and how the game ends are under New.</p>
+  const d=K.open(`<h2>Options</h2>${K.radios('style',K.style(),[['classic','Classic green'],['lamplight','Lamplight']],'Style')}${K.deckRadios()}${K.handRadios()}${K.radios('level',opt.level,[['easy','Easy'],['normal','Normal'],['hard','Hard']],'Computer players')}${K.radios('speed',opt.speed,[['1.6','Relaxed'],['1','Normal'],['0.45','Quick']],'Speed')}<label><input type="checkbox" id="sound" ${opt.sound?'checked':''}>Sound</label><p>Players, hand size, jokers and how the game ends are under New.</p>
   <details><summary>How to play</summary><p>On your turn, draw a card, lay down any sets or runs you like, then discard. A set is three or four cards of one rank in different suits. A run is three or more cards in a row in one suit. You can also add cards to any group on the table. The round ends when someone has no cards left. If the deck runs out, the discards are turned over, and the round also ends once play goes around the table with nobody laying down a card.</p><p>Cards you lay down score their number. Ten, jack, queen and king score 10. An ace scores 20, or 1 when it is used low, as in ace, 2, 3. Cards left in your hand count against you: the same values, with 20 for an ace and 35 for a joker.</p></details>${K.links('gin-rummy')}<div class="row-btn"><button class="go" id="dOk">Done</button></div>`);
   d.onchange=e=>{const t=e.target;if(K.look(t))render();if(t.name==='style'){K.setStyle(t.value);if(!guest)push();render()}if(t.name==='level')opt.level=t.value;if(t.name==='speed')opt.speed=+t.value;if(t.id==='sound')opt.sound=t.checked;save()};$('dOk').onclick=()=>d.close();
 };

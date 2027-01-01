@@ -67,11 +67,20 @@ const breathe=()=>new Promise(r=>{const c=new MessageChannel();c.port1.onmessage
 // Look settings shared by every game: card faces and card size (a multiplier used by each layout)
 const SIZES=[['1','Standard'],['1.22','Large'],['1.42','Extra large']],size=()=>{const v=String(load('cards-size'));return SIZES.some(x=>x[0]===v)?+v:1.22};
 const deckRadios=()=>radios('deck',deck(),DECKS,'Card faces')+radios('size',size(),SIZES,'Card size');
-const look=t=>{if(t.name==='deck')store('cards-deck',t.value);else if(t.name==='size')store('cards-size',t.value);else return false;return true};
+// A tight hand shows only the corner strip of each card; one card at a time opens fully.
+const tight=()=>load('cards-hand')!=='spread',STRIP=.27;
+function fan(n,cw,W,open){ // left edge of each card, for a hand centred in width W
+  const s=Math.min(cw*STRIP,(W-16-cw)/Math.max(1,n-1)),x0=(W-cw-s*(n-1))/2;if(open<0||open>=n-1)return Array.from({length:n},(_,i)=>x0+i*s);
+  const t=Math.min(s,(W-16-2*cw)/Math.max(1,n-2)),x1=Math.max(8,Math.min(x0,W-8-2*cw-t*(n-2)));
+  return Array.from({length:n},(_,i)=>x1+(i<=open?i*t:(i-1)*t+cw+2));
+}
+let touch=false;addEventListener('pointerdown',e=>touch=e.pointerType==='touch'||e.pointerType==='pen',true);addEventListener('keydown',()=>touch=false,true);
+const handRadios=()=>radios('hand',tight()?'tight':'spread',[['tight','Tight: a strip of each card. Point at or tap one to open it'],['spread','Spread out']],'Cards in your hand');
+const look=t=>{if(t.name==='hand'){store('cards-hand',t.value);return true}if(t.name==='deck')store('cards-deck',t.value);else if(t.name==='size')store('cards-size',t.value);else return false;return true};
 const radios=(name,val,items,title)=>`<fieldset><legend>${title}</legend>${items.map(([v,t])=>`<label><input type="radio" name="${name}" id="${name}-${v}" value="${v}" ${String(val)===String(v)?'checked':''}>${t}</label>`).join('')}</fieldset>`;
 const GAMES=[['hearts','Hearts'],['gin-rummy','Gin Rummy'],['solitaire','Solitaire'],['freecell','FreeCell']];
 const links=here=>`<nav class="links" aria-label="Other games">${GAMES.filter(g=>g[0]!==here).map(g=>`<a href="../${g[0]}/index.html">${g[1]}</a>`).join('')}</nav>`;
-return{deckRadios,look,size,breathe,suit,rank,RN,SUITS,cname,esc,suitSvg,load,store,snd,open,radios,links,BACK,
+return{handRadios,tight,fan,get touch(){return touch},deckRadios,look,size,breathe,suit,rank,RN,SUITS,cname,esc,suitSvg,load,store,snd,open,radios,links,BACK,
   face:(c,classic)=>{retro=classic;return face(c)},
   style:()=>load('cards-style')||'classic',
   setStyle:v=>{store('cards-style',v);document.body.classList.toggle('classic',v==='classic')}};

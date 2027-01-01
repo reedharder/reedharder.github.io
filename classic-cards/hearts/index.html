@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&family=Yeseva+One&display=swap">
-<link rel="stylesheet" href="../shared/base.css?v=975c981b22"></head><body>
+<link rel="stylesheet" href="../shared/base.css?v=3f4a5a4ea2"></head><body>
 <div id="app">
 <header><h1>Hearts</h1><a class="home" href="../index.html">Games</a><button id="bNew">New</button><button id="bHint">Hint</button><button id="bScore">Scores</button><button id="bOpt">Options</button><button id="bNet">Friends</button></header>
 <main id="stage">
@@ -24,8 +24,8 @@
 </main></div>
 <dialog id="dlg"></dialog>
 
-<script src="../shared/kit.js?v=975c981b22"></script>
-<script src="../shared/net.js?v=975c981b22"></script>
+<script src="../shared/kit.js?v=3f4a5a4ea2"></script>
+<script src="../shared/net.js?v=3f4a5a4ea2"></script>
 <script id="engine">
 // ---- Rules and computer players (no DOM here) ----
 // Card = suit*13 + rank; suits: 0 clubs, 1 diamonds, 2 spades, 3 hearts; rank 0 is a two, 12 an ace.
@@ -180,6 +180,7 @@ const WORDS={J:'Jack',Q:'Queen',K:'King',A:'Ace'},cname=c=>(WORDS[RN[rank(c)]]||
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let G,opt={v:2,style:'classic',level:'normal',speed:1,sound:true},stats={played:0,won:0,streak:0,bestStreak:0,best:null,moons:0};
 let solo=null,seat=[null,null,null,null],past={},picks={};   // solo: your own game, kept while you sit at a friend's table
+let peek=-1;   // the card opened up in a tight hand
 let sel=[],hints=[],run=0,busy=false,showGot=false;
 
 // ---- art (cards are drawn in shared/kit.js) ----
@@ -198,11 +199,11 @@ function applyStyle(){document.body.classList.toggle('classic',classic());els.fo
 // ---- layout: every card's place follows from the game state ----
 function layout(){
   const W=stage.clientWidth,H=stage.clientHeight;if(!W||!H)return;
-  const z=Kit.size(),two=W<560&&H>W,cw=two?Math.min((W-16)/6.100*(1+(z-1)*.6),H/8.200*z):Math.min(H*.25*z/1.420,118*z,(W-24)/5.400*(1+(z-1)*.5)),ch=cw*1.420;
-  const st=stage.style,N=names();st.setProperty('--cw',cw+'px');st.setProperty('--ch',ch+'px');const av=H<430?34:two?44:58;st.setProperty('--av',av+'px');st.setProperty('--t',(still?0:.34*opt.speed)+'s');
-  stage.classList.toggle('small',cw<76);
+  const z=Kit.size(),ph=W<560&&H>W,tight=Kit.tight(),two=ph&&!tight,cw=tight?Math.min((W-16)/4.300,H*(ph?.19:.25)*z/1.420,118*z):two?Math.min((W-16)/6.100*(1+(z-1)*.6),H/8.200*z):Math.min(H*.25*z/1.420,118*z,(W-24)/5.400*(1+(z-1)*.5)),ch=cw*1.420;
+  const st=stage.style,N=names();st.setProperty('--cw',cw+'px');st.setProperty('--ch',ch+'px');const av=H<430?34:ph?44:58;st.setProperty('--av',av+'px');st.setProperty('--t',(still?0:.34*opt.speed)+'s');
+  stage.classList.toggle('small',cw<(tight?64:76));
   const handTop=two?H-ch*1.680-10:H-ch-10,os=.56/Math.sqrt(z),ow=cw*os,stp=ow*.2,topH=ch*os,cy=(topH+12+handTop)/2-(two?0:6),cx=W/2;
-  const side=Math.max(two?30:46,ow*.9),colY=Math.min(cy+(H<430?16:24),handTop-ow-6*stp-(H<430?6:52));
+  const side=Math.max(ph?30:46,ow*.9),colY=Math.min(cy+(H<430?16:24),handTop-ow-6*stp-(H<430?6:52));
   const home=[[cx,H+ch],[-ch,cy],[cx,-ch],[W+ch,cy]];
   const put=(c,x,y,z,o={})=>{const e=els[c];e.style.transform=`translate(${x-cw/2}px,${y-ch/2}px) rotate(${o.r||0}deg) scale(${o.s||1})`;e.style.zIndex=z;e.style.opacity=o.hide?0:1;
     const mine=!!o.mine;e.classList.toggle('mine',mine);e.classList.toggle('down',!!o.down);e.tabIndex=mine?0:-1;
@@ -211,10 +212,10 @@ function layout(){
     e.classList.toggle('dim',mine&&!!o.dim);e.classList.toggle('ok',mine&&!o.dim)};
   G.wonBy.forEach((p,c)=>{if(p>=0)put(c,...home[p],1,{hide:1})});
   const yours=G.phase==='play'&&G.turn===0&&G.trick.length<4&&!showGot&&!G.hold,L=yours?legal(G):null;
-  const h=G.hands[0],n=h.length,rows=two&&n>7?[h.slice(0,Math.ceil(n/2)),h.slice(Math.ceil(n/2))]:[h];
+  const h=G.hands[0],n=h.length,rows=two&&n>7?[h.slice(0,Math.ceil(n/2)),h.slice(Math.ceil(n/2))]:[h],fan=tight?Kit.fan(n,cw,W,h.indexOf(peek)):null;
   rows.forEach((r,ri)=>{const step=two?Math.min(cw*.86,(W-16-cw)/Math.max(1,r.length-1)):Math.min(cw*.66,(W-24-cw)/Math.max(1,n-1));
     const y=H-10-ch/2-(rows.length-1-ri)*ch*.680;
-    r.forEach((c,i)=>{const up=sel.includes(c)||showGot&&G.got.includes(c);put(c,cx+(i-(r.length-1)/2)*step,y-(up?ch*.16:0),100+ri*20+i,{mine:1,dim:L&&!L.includes(c)})})});
+    r.forEach((c,i)=>{const up=sel.includes(c)||showGot&&G.got.includes(c);put(c,fan?fan[i]+cw/2:cx+(i-(r.length-1)/2)*step,y-(up?ch*.16:0),100+ri*20+i,{mine:1,dim:L&&!L.includes(c)})})});
   for(let p=1;p<4;p++){const o=G.hands[p].slice().sort((x,y)=>(x*7+G.handNo*11)%53-(y*7+G.handNo*11)%53);
     o.forEach((c,i)=>{const k=(i-(o.length-1)/2)*stp;
       p===2?put(c,cx+ow*.9+k,topH/2+6,10+i,{s:os,down:1}):put(c,p===1?side:W-side,colY+k+ow*.5,10+i,{s:os,r:90,down:1})})}
@@ -224,7 +225,7 @@ function layout(){
   const sy=colY-ow*1.300-(H<430?22:44)+(classic()?av/2-4:0);pos($('s1'),side,Math.max(classic()?24:44,sy));pos($('s3'),W-side,Math.max(classic()?24:44,sy));pos($('s2'),cx+ow*.4-6*stp-8,topH/2+6);
   for(let p=1;p<4;p++){$('s'+p).innerHTML=`${AV[p]}<div><b>${N[p]}</b><span>${G.scores[p]}${G.taken[p]?` (+${G.taken[p]})`:''}</span></div>`;$('s'+p).classList.toggle('on',G.phase==='play'&&G.turn===p&&G.trick.length<4)}
   const you=$('you');you.textContent=`${N[0]} ${G.scores[0]}${G.taken[0]?` (+${G.taken[0]})`:''}`;you.style.top=(H<430?H-44:handTop-44)+'px';you.classList.toggle('on',!!yours);
-  msg.style.top=handTop-(two?68:28)-(sel.length||showGot?ch*.12:0)+'px';$('act').style.top=cy+'px';
+  msg.style.top=handTop-(ph?68:28)-(sel.length||showGot?ch*.12:0)+'px';$('act').style.top=cy+'px';
   const act=$('act'),B=$('bAct');
   if(G.phase==='pass'){act.hidden=false;B.textContent='Pass '+['','left','across','right'][G.dir]+' to '+N[G.dir];B.disabled=sel.length!==3||busy||!!picks[0];if(picks[0])B.textContent='Waiting for the others'}
   else if(showGot){act.hidden=false;B.textContent='Start the hand';B.disabled=false}
@@ -272,9 +273,11 @@ async function go(){
   if(G.phase==='scored'||G.phase==='over')scores();
 }
 function tap(c){
-  if(busy||!G.hands[0].includes(c)||G.hold)return;
-  if(G.phase==='pass'){if(picks[0])return;hints=[];if(sel.includes(c))sel=sel.filter(x=>x!==c);else if(sel.length<3)sel.push(c);else return nope(c,'Three cards only. Tap one to put it back');snd(640,.04,.07);layout();return}
+  if(busy||!G.hands[0].includes(c)||G.hold){if(Kit.touch&&Kit.tight()&&G.hands[0].includes(c)){peek=peek===c?-1:c;layout()}return}
+  if(G.phase==='pass'){if(picks[0])return;hints=[];if(sel.includes(c)){sel=sel.filter(x=>x!==c);if(Kit.touch)peek=-1}else if(sel.length<3){sel.push(c);if(Kit.touch)peek=c}else return nope(c,'Three cards only. Tap one to put it back');snd(640,.04,.07);layout();return}
+  const view=Kit.touch&&Kit.tight()&&peek!==c;if(view){peek=c;layout()}   // on a touch screen the first tap only opens the card
   if(G.phase!=='play'||showGot||G.turn!==0||G.trick.length>3)return;
+  if(view&&legal(G).includes(c))return say(cname(c)+'. Tap again to play');
   if(!legal(G).includes(c)){
     const t=G.trick[0];return nope(c,!G.tricks&&!t?'The 2 of clubs leads the first trick':t&&G.hands[0].some(x=>suit(x)===suit(t.c))?`You must follow suit: ${SUITS[suit(t.c)]}`:!G.tricks?'No point cards on the first trick':'Hearts have not been broken yet')}
   if(guest()){if(!Net.ready)return say('Reconnecting…');busy=true;hints=[];Net.say({t:'play',c});snd(520);return}
@@ -320,10 +323,13 @@ $('bNew').onclick=()=>{if(guest())return Net.show();if(!G.rounds.length&&!G.tric
   $('dNo').onclick=()=>dlg.close();$('dYes').onclick=()=>{fresh();dlg.close()}};
 $('bOpt').onclick=()=>{
   const R=(n,v,t)=>`<label><input type="radio" name="${n}" id="${n}-${v}" value="${v}" ${String(opt[n])===String(v)?'checked':''}>${t}</label>`;
-  open(`<h2>Options</h2><fieldset><legend>Style</legend>${R('style','classic','Classic: green table, North, South, East and West')}${R('style','lamplight','Lamplight: animal opponents, raspberry table')}</fieldset>${Kit.deckRadios()}<fieldset><legend>Computer players</legend>${R('level','easy','Easy: makes careless plays')}${R('level','normal','Normal: plays sensibly')}${R('level','hard','Hard: tries out each card before playing')}</fieldset><fieldset><legend>Speed</legend>${R('speed','1.6','Relaxed')}${R('speed','1','Normal')}${R('speed','0.45','Quick')}</fieldset><label><input type="checkbox" id="sound" ${opt.sound?'checked':''}>Sound</label>
+  open(`<h2>Options</h2><fieldset><legend>Style</legend>${R('style','classic','Classic: green table, North, South, East and West')}${R('style','lamplight','Lamplight: animal opponents, raspberry table')}</fieldset>${Kit.deckRadios()}${Kit.handRadios()}<fieldset><legend>Computer players</legend>${R('level','easy','Easy: makes careless plays')}${R('level','normal','Normal: plays sensibly')}${R('level','hard','Hard: tries out each card before playing')}</fieldset><fieldset><legend>Speed</legend>${R('speed','1.6','Relaxed')}${R('speed','1','Normal')}${R('speed','0.45','Quick')}</fieldset><label><input type="checkbox" id="sound" ${opt.sound?'checked':''}>Sound</label>
   <details><summary>How to play</summary><p>Each heart costs 1 point and the queen of spades costs 13. Follow the suit that was led if you can; the highest card of that suit takes the trick. Hearts cannot be led until one has been played. Take all 26 points in a hand and everyone else gets them instead. The game ends when someone reaches 100.</p></details>${Kit.links('hearts')}<div class="row"><button class="go" id="dOk">Done</button></div>`);
   dlg.onchange=e=>{const t=e.target;if(Kit.look(t)){applyStyle();layout()}if(t.name==='style'){opt.style=t.value;say('');applyStyle();layout()}if(t.name==='level')opt.level=t.value;if(t.name==='speed')opt.speed=+t.value;if(t.id==='sound')opt.sound=t.checked;save()};
   $('dOk').onclick=()=>dlg.close()};
+$('cards').addEventListener('pointerover',e=>{if(e.pointerType!=='mouse'||!Kit.tight())return;const t=e.target.closest('.card.mine'),c=t?els.indexOf(t):-1;if(c!==peek){peek=c;layout()}});
+$('cards').addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&peek>=0){peek=-1;layout()}});
+$('cards').addEventListener('focusin',e=>{const c=els.indexOf(e.target);if(!Kit.touch&&Kit.tight()&&e.target.matches(':focus-visible')&&c!==peek){peek=c;layout()}});
 addEventListener('keydown',e=>{if(!dlg.open&&!e.metaKey&&!e.ctrlKey&&e.key.toLowerCase()==='h')$('bHint').click()});
 
 // ---- playing with friends: the host runs the game and sends each person their own view ----

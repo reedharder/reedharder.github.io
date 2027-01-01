@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&family=Yeseva+One&display=swap">
-<link rel="stylesheet" href="../shared/base.css?v=a5978a9b5f">
+<link rel="stylesheet" href="../shared/base.css?v=9298995de8">
 <style>
 #stage{display:flex;flex-direction:column}
 #seats{display:flex;flex-wrap:wrap;gap:6px;padding:8px;justify-content:center;flex:none}
@@ -35,8 +35,10 @@
 @media(max-width:600px){.area.n .laid,.area.s .laid{max-height:calc(var(--tw)*2.24 + 14px);row-gap:0}.pl{padding:3px 6px;font-size:12px!important}.sides .deck span{position:absolute;margin-top:calc(var(--tw)*1.42 - 20px);background:#111c;padding:0 5px;border-radius:3px;font-size:11px;pointer-events:none}.sides #piles{gap:5px}
 #stage:not(.sides) .pl span{display:block}#stage:not(.sides) .pl s{display:block;height:0;overflow:hidden}#stage:not(.sides) .pl{min-width:84px}#stage:not(.sides) #seats{gap:4px;padding:5px}#msg{padding:4px 10px;font-size:13px}}
 @media(max-height:480px){#piles{flex-direction:row;align-items:flex-start}#piles .heap{max-height:100%}#pile.fan{max-width:min(38vw,calc(var(--tw)*6))}}
-.own h3 .alt{white-space:nowrap}.area .pl{flex:none}.own{max-width:100%}.own h3{font-size:14px;margin:0 0 2px;display:flex;align-items:center;gap:10px}.own h3 .alt{min-height:36px;font-size:13px;padding:0 12px}
+.own h3 .alt{white-space:nowrap}.area.two .laid{display:grid;grid-template-columns:auto auto;justify-content:center;align-content:start;gap:0 10px}.area .pl{flex:none}.own{max-width:100%}.own h3{font-size:14px;margin:0 0 2px;display:flex;align-items:center;gap:10px}.own h3 .alt{min-height:36px;font-size:13px;padding:0 12px}
 .pl{font:inherit;color:inherit}button.pl{line-height:1.2}#stage:not(.sides) .pl{cursor:pointer}.sides .pl{cursor:default}.pl.focus{outline:3px solid #4da3ff;outline-offset:1px}
+.flag{position:absolute;left:5%;top:44%;writing-mode:vertical-rl;font:700 calc(var(--tw)*.19)/1.3 Verdana,sans-serif;letter-spacing:.04em;padding:2px 1px;border-radius:3px;background:#1a1a1a;color:#ffe14d}
+#hand .flag{font-size:calc(var(--cw)*.12);background:#8a1020;color:#fff}.card.wild,.card.jok{background:#ffc928;box-shadow:inset 0 0 0 2px #7a4a00}.card.wild img,.card.jok img{mix-blend-mode:multiply}#mid .flag{top:42%;letter-spacing:0}
 .card u{position:absolute;left:3%;bottom:4%;text-decoration:none;font:700 11px/1.35 Verdana,sans-serif;background:#1d3a7a;color:#fff;padding:0 3px;border-radius:3px}
 @media(min-width:700px){.sides #piles{flex-direction:row;gap:14px}.sides .heap{max-height:100%}.sides #pile.fan{max-width:calc(var(--cen) - var(--tw) - 14px)}}
 .can{box-shadow:0 0 0 3px #ffd479!important}.classic .can,.classic .meld.fit{box-shadow:0 0 0 3px #ffe14d!important}
@@ -64,9 +66,9 @@ fieldset .field{min-height:46px}
 <div id="tray"></div><div id="hand"></div>
 </main></div>
 <dialog id="dlg"></dialog>
-<script src="../shared/kit.js?v=a5978a9b5f"></script>
-<script src="../shared/net.js?v=a5978a9b5f"></script>
-<script src="engine.js?v=a5978a9b5f"></script>
+<script src="../shared/kit.js?v=9298995de8"></script>
+<script src="../shared/net.js?v=9298995de8"></script>
+<script src="engine.js?v=9298995de8"></script>
 <script>
 {
 const $=i=>document.getElementById(i),K=Kit,R=Rummy,KEY='gin-rummy-v1',dlg=$('dlg'),esc=K.esc;
@@ -116,19 +118,22 @@ function changed(was){
   else if(!end&&was&&(was.phase==='scored'||was.phase==='over')&&dlg.open&&$('sheet'))dlg.close();
 }
 const red=c=>c<52?R.suit(c)%2:c%2===0;
-const card=(c,cls='',extra='')=>`<div class="card ${red(c)?'red':''} ${cls}" data-c="${c}" ${extra}>${K.face(c,classic())}</div>`;
+const card=(c,cls='',extra='')=>`<div class="card ${red(c)?'red':''} ${R.isJ(c)?'jok':''} ${cls}" data-c="${c}" ${extra}>${K.face(c,classic())}</div>`;
 const SHORT={South:'S',Southwest:'SW',West:'W',Northwest:'NW',North:'N',Northeast:'NE',East:'E',Southeast:'SE',Zenith:'Z',Nadir:'Na',You:'You'};
 const shown=(e,owner)=>{const tag=e.by!==owner?`<u title="Added by ${esc(V.names[e.by])}">${esc(SHORT[V.names[e.by]]||V.names[e.by].slice(0,2))}</u>`:'',by=`, played by ${esc(V.names[e.by])}`;
   if(!R.isJ(e.c))return card(e.c,V.last&&V.last.cards&&V.last.cards.includes(e.c)?'new':'',`title="${K.cname(e.c)}${by}"`).replace(/<\/div>$/,tag+'</div>');
   const f=K.face(e.c,classic()).replace(/<i style="[^"]*">★<\/i>/,`<i>${K.RN[R.rank(e.as)]}${K.suitSvg(R.suit(e.as))}</i>`);
-  return`<div class="card wild ${R.suit(e.as)%2?'red':''} ${V.last&&V.last.cards&&V.last.cards.includes(e.c)?'new':''}" data-c="${e.c}" title="Joker as the ${K.cname(e.as)}${by}">${f}${tag}</div>`};
+  return`<div class="card wild ${R.suit(e.as)%2?'red':''} ${V.last&&V.last.cards&&V.last.cards.includes(e.c)?'new':''}" data-c="${e.c}" title="Joker as the ${K.cname(e.as)}${by}">${f}<b class="flag">JOKER</b>${tag}</div>`};
+const standIn=c=>V.melds.flatMap(m=>m.cards).find(e=>R.isJ(e.c)&&e.as===c);   // the joker played as this card
 function lastText(){const l=V.last;if(!l)return'';const n=nm(l.p),m=l.cards?l.cards.length:0;
   return l.t==='stock'?`${n} drew from the deck`:l.t==='take'?V.rules.pile==='all'&&l.n>1?`${n} took all ${l.n} discards`:`${n} took the ${K.cname(l.c)}${l.n>1?` and ${l.n-1} more`:''}`:l.t==='meld'?`${n} laid down ${m} cards`:l.t==='add'?`${n} added ${m===1?K.cname(l.cards[0]):m+' cards'} to the table`:`${n} discarded the ${K.cname(l.c)}`}
 function prompt(){
   if(note)return note;if(V.phase==='over')return'The game is over';if(V.phase==='scored')return V.out===null?'Nobody could lay down a card. Round over':`${nm(V.out)} went out`;
   if(!mine())return`${V.names[V.turn]} is playing`;
   if(V.phase==='draw')return V.rules.pile==='all'?'Draw a card or take all the discards':V.rules.pile==='any'?'Draw a card or take a lit discard':'Draw a card or take the top discard';
-  if(V.must!==null)return`Play the ${K.cname(V.must)} you took`;return sel.length?'Lay down, tap a lit group, or discard':'Select cards to lay down or discard';
+  if(V.must!==null)return`Play the ${K.cname(V.must)} you took`;
+  const d=V.rules.joker==='dead'&&sel.find(c=>standIn(c));if(d||d===0){const p=standIn(d).by;return`Dead card: ${p===V.me?'your':nm(p)+'’s'} joker is the ${K.cname(d)}`}
+  return sel.length?'Lay down, tap a lit group, or discard':'Select cards to lay down or discard';
 }
 function render(){
   if(!V)return;const before={};if(!still)document.querySelectorAll('.card[data-c]').forEach(e=>before[e.dataset.c]=e.getBoundingClientRect());
@@ -146,10 +151,12 @@ function render(){
   const scrolls={};document.querySelectorAll('[data-scroll]').forEach(e=>scrolls[e.dataset.scroll]=e.scrollTop);
   $('stage').classList.toggle('sides',side);
   if(side){ // two to four players: everyone's cards lie on their own side of the table
-    const ch=tw*1.420,cen=W<560?136:Math.min(360,W*.34),sw=(W-cen-28)/2,rowH=midH-2*(ch+14)-46,spot=n0===2?['s','n']:n0===3?['s','w','e']:['s','w','n','e'];
+    const ch=tw*1.420,cen=W<560?136:Math.min(360,W*.34),sw=(W-cen-28)/2,rowH=midH-2*(ch+14)-46,room=rowH-18,spot=n0===2?['s','n']:n0===3?['s','w','e']:['s','w','n','e'];
     const area=i=>{const k=spot[(i-V.me+n0)%n0],L=mine2(i),tall=k==='w'||k==='e',links=L.reduce((a,[m])=>a+m.cards.length-1,0);
-      const row=Math.max(tw*.38,Math.min(tw*.46,(W-(W<560?24:190)-L.length*(tw+10))/Math.max(1,links))),vs=Math.max(ch*.44,Math.min(ch+6,(rowH-ch)/Math.max(1,L.length-1)));
-      return`<section class="area ${k}" aria-label="${esc(V.names[i])}">${plate(i)}<div class="laid" data-scroll="${k}">${L.map(([m,x],j)=>meld(m,x,tall?`--step:${Math.max(tw*.2,Math.min(tw*.46,(sw-tw-8)/Math.max(1,m.cards.length-1)))}px;${j?`margin-top:${vs-ch}px`:''}`:`--step:${row}px`)).join('')}</div></section>`};
+      const row=Math.max(tw*.38,Math.min(tw*.46,(W-(W<560?24:190)-L.length*(tw+10))/Math.max(1,links)));
+      const wide=Math.max(...L.map(([m])=>tw+(m.cards.length-1)*tw*.38),0),two=tall&&L.length>1&&ch+(L.length-1)*ch*.44>room&&2*wide+18<=sw;   // too many to stack: use two columns
+      const wd=two?(sw-18)/2:sw-8,rows=two?Math.ceil(L.length/2):L.length,gap=Math.max(ch*.44,Math.min(ch+6,(room-ch)/Math.max(1,rows-1)));
+      return`<section class="area ${k} ${two?'two':''}" aria-label="${esc(V.names[i])}">${plate(i)}<div class="laid" data-scroll="${k}">${L.map(([m,x],j)=>meld(m,x,tall?`--step:${Math.max(tw*.2,Math.min(tw*.46,(wd-tw)/Math.max(1,m.cards.length-1)))}px;${j>=(two?2:1)?`margin-top:${gap-ch}px`:''}`:`--step:${row}px`)).join('')}</div></section>`};
     $('seats').innerHTML='';$('mid').style.setProperty('--cen',cen+'px');$('mid').innerHTML=V.names.map((_,i)=>area(i)).join('')+piles;
   }else{ // more players, or a short screen: groups are labelled, and a player's name shows only theirs
     if(play&&sel.length)focus=-1;
@@ -160,7 +167,7 @@ function render(){
   if(see)$('pile').scrollTop=1e5;   // newest discards in view
   document.querySelectorAll('[data-scroll]').forEach(e=>{if(scrolls[e.dataset.scroll])e.scrollTop=scrolls[e.dataset.scroll]});
   const step=Math.min(cw*.86,(W-20-cw)/Math.max(1,n-1))-cw;
-  $('hand').innerHTML=hand.map((c,i)=>card(c,(sel.includes(c)?'sel ':'')+(dead.has(c)?'dead ':'')+(hint.includes(c)?'hint ':'')+(V.must===c?'must':''),`style="${i?`margin-left:${step}px;`:''}z-index:${i+1}" role="button" tabindex="0" aria-pressed="${sel.includes(c)}" aria-label="${K.cname(c)}${dead.has(c)?', dead':''}"`)).join('');
+  $('hand').innerHTML=hand.map((c,i)=>card(c,(sel.includes(c)?'sel ':'')+(dead.has(c)?'dead ':'')+(hint.includes(c)?'hint ':'')+(V.must===c?'must':''),`style="${i?`margin-left:${step}px;`:''}z-index:${i+1}" role="button" tabindex="0" aria-pressed="${sel.includes(c)}" aria-label="${K.cname(c)}${dead.has(c)?', dead: a joker is standing in for it':''}"`).replace(/<\/div>$/,dead.has(c)?'<b class="flag">DEAD</b></div>':'</div>')).join('');
   spread();
   const tl=R.turnsLeft(V);$('log').textContent=lastText()+(tl!==null&&(V.phase==='draw'||V.phase==='play')?`. Round ends in ${tl} turn${tl===1?'':'s'} unless someone lays down a card`:'');$('msg').textContent=prompt();
   const B=(id,t,on,go)=>`<button class="${go?'go':'alt'}" id="${id}" ${on?'':'disabled'}>${t}</button>`;
